@@ -343,22 +343,28 @@ public class QuizService {
         List<Question> pool = new ArrayList<>();
         Set<Long> picked = new HashSet<>();
 
+        // 复测排序：错得多的优先，同样次数下拖得久的优先。
         List<Wrong> ordered = new ArrayList<>(wrongs);
         ordered.sort(
                 Comparator.comparing(Wrong::getCount)
                         .reversed()
                         .thenComparing(
                                 wrong -> wrong.getLast() == null ? LocalDate.MIN : wrong.getLast()));
+        LocalDate day = today();
         for (Wrong wrong : ordered) {
             if (pool.size() >= DAILY_RETEST_SIZE) {
                 break;
+            }
+            // 隔日复测：只挑「上次答错早于今天」的题。当天刚错的题不进本轮，
+            // 留到第二天再考，否则随手刷刚错完、回到每日 20 题又撞见同一道。
+            if (wrong.getLast() != null && !wrong.getLast().isBefore(day)) {
+                continue;
             }
             Question question = byCode.get(wrong.getCode());
             if (question != null && picked.add(question.getId())) {
                 pool.add(question);
             }
         }
-
         // 统一按字符串比较：MyBatis 返回的 id 可能是 Long／BigInteger，直接按对象比较会静默失配。
         Set<String> answered =
                 mapper.answeredCorrectly(user, bank).stream()
