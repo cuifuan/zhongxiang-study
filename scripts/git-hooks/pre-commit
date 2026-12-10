@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# 提交前拦截 SQLite 数据库文件。
+#
+# 背景：本项目的做题记录、错题本、账号都在个人数据目录（personal-data.db），
+# 题库在 data 目录的 question-bank.db，二者都不属于源码。
+# .gitignore 已经挡住了常规路径，但 `git add -f` 或把 db 拷到新目录后仍然可能混进提交，
+# 因此在这里做最后一道校验。
+#
+# 设计原则：
+#   * 只看「新增/修改/重命名」的暂存文件，删除 db 不拦（删库理应能提交）；
+#   * 命中即失败，并给出具体的解除暂存命令；
+#   * 确有必要提交时用 `git commit --no-verify` 显式绕过。
+#
+# 安装：git config core.hooksPath scripts/git-hooks
+
+set -uo pipefail
+
+blocked=()
+while IFS= read -r -d '' path; do
+  lower="$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')"
+  case "$lower" in
+    *.db | *.sqlite | *.sqlite3 | *.db-wal | *.db-shm | *.db-journal)
+      blocked+=("$path")
+      ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ ${#blocked[@]} -eq 0 ]; then
+  exit 0
+fi
+
+echo "" >&2
+echo "✖ 提交被拒绝：暂存区里有数据库文件" >&2
+echo "" >&2
+for f in "${blocked[@]}"; do
+  echo "    $f" >&2
+done
+echo "" >&2
+echo "  数据库应留在本机，不进仓库：做题记录 → ~/Library/Application Support/ZhongxiangStudy/personal-data.db" >&2
+echo "" >&2
+echo "  解除暂存：" >&2
+echo "    git restore --staged <文件>" >&2
+echo "" >&2
+echo "  确实需要提交时：git commit --no-verify" >&2
+echo "" >&2
+exit 1
