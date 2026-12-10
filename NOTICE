@@ -1,0 +1,40 @@
+中项学习中心（Zhongxiang Study）
+Copyright (c) 2026 ekko
+
+Required Notice: Copyright (c) 2026 ekko
+
+本仓库的源代码以 PolyForm Noncommercial License 1.0.0 授权，全文见 LICENSE。
+你可以出于任何非商业目的使用、修改和分发本软件；商业用途不在授权范围内。
+
+题库内容不在本许可证范围内
+------------------------
+本仓库不包含题库文件（question-bank.db）及其中的题目、解析、案例与词汇内容。
+题库由使用者自行准备并承担相应的内容权利与合规责任。仓库中的代码许可证
+不适用于任何第三方题库、真题或教材内容。
+
+与考试机构无关联
+--------------
+本项目是个人学习工具，与工业和信息化部、中国计算机技术职业资格网、
+软考办或任何考试培训机构均无隶属、合作或背书关系。“软考”“系统集成项目管理
+工程师”等名称仅用于说明用途，相关名称与标识归各自权利人所有。
+
+第三方组件
+----------
+本软件使用以下开源组件，它们分别遵循各自的许可证：
+
+- Spring Boot、Spring Framework、Spring Security Crypto：Apache License 2.0
+- MyBatis-Plus：Apache License 2.0
+- Sa-Token：Apache License 2.0
+- SQLite JDBC（org.xerial）：Apache License 2.0
+- HikariCP：Apache License 2.0
+- Lombok：MIT License
+- Vue、Vue Router：MIT License
+- Element Plus、@element-plus/icons-vue：MIT License
+- Vite、@vitejs/plugin-vue：MIT License
+- TypeScript、vue-tsc：Apache License 2.0
+- ECharts：Apache License 2.0
+- DOMPurify：Apache License 2.0 或 Mozilla Public License 2.0（二选一）
+- marked：MIT License
+- @types/node：MIT License
+
+各组件完整许可证文本见其发布包或官方仓库。
