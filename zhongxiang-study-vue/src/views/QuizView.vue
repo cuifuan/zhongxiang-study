@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, ArrowRight, Check, Clock, Collection, DataLine, EditPen, Grid, List, Menu, Notebook, Reading, Search, Setting, Tickets, Warning } from '@element-plus/icons-vue'
+import { ArrowLeft, Clock, Collection, DataLine, EditPen, Grid, List, Menu, Notebook, Reading, Search, Setting, Tickets, Warning } from '@element-plus/icons-vue'
 import TaskHistory from '@/modules/quiz/components/TaskHistory.vue'
 import StudyHome from '@/modules/quiz/components/StudyHome.vue'
 import ExplanationEditor from '@/modules/quiz/components/ExplanationEditor.vue'
@@ -103,8 +103,18 @@ const canLookup = computed(() =>
 const quickView = computed(() => view.value === QUICK_PRACTICE_MODE)
 /** 每日 20 题与错题重练共用同一套全屏答题舞台（无侧栏、不整页滚动）。 */
 const stageView = computed(() => view.value === 'daily' || view.value === 'wronground')
-/** 舞台眉标：错题轮用「错题重练」，每日队列用「每日 N 题」。 */
-const stageLabel = computed(() => (session.value?.mode === 'wrong' ? '错题重练' : '每日'))
+/**
+ * 随手刷也走这套答题舞台：同样的题头、双栏（题目 + 解析）与底栏，避免两套作答页各长一个样。
+ * 随手刷用独立游标 quickCursor，且不显示进度色块（它按「答完即下一题」推进，跳题语义不成立）。
+ */
+const stageLayout = computed(() => stageView.value || (quickView.value && !!session.value && !!item.value))
+/** 舞台当前题号（从 0 起）：随手刷取 quickCursor，其余取会话游标。 */
+const stageIndex = computed(() => (quickView.value ? quickCursor.value : session.value?.cursor ?? 0))
+/** 舞台眉标：错题轮用「错题重练」，随手刷用「随手刷」，每日队列用「每日」。 */
+const stageLabel = computed(() => {
+  if (session.value?.mode === 'wrong') return '错题重练'
+  return quickView.value ? '随手刷' : '每日'
+})
 const item = computed(() => session.value?.items[quickView.value ? quickCursor.value : session.value.cursor])
 const question = computed(() => item.value && byCode.value.get(item.value.code))
 const answered = computed(() => session.value?.items.filter(i => i.selectedOption).length ?? 0)
@@ -485,7 +495,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
 </script>
 
 <template>
-  <div ref="studyPage" class="quiz-page study-page" :class="{ 'is-daily': stageView, 'is-review': reviewing }">
+  <div ref="studyPage" class="quiz-page study-page" :class="{ 'is-daily': stageLayout, 'is-review': reviewing }">
     <header class="hub-topbar">
       <div class="hub-topbar-inner">
         <div class="hub-brand">
@@ -642,19 +652,19 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
             </section>
           </template>
 
-          <div v-else-if="session && question && item" :class="{ 'quick-question-layout': quickView, 'daily-stage': stageView }">
-            <template v-if="stageView">
+          <div v-else-if="session && question && item" :class="{ 'daily-stage': stageLayout }">
+            <template v-if="stageLayout">
               <header class="daily-head">
                 <div class="daily-head-copy">
                   <p class="daily-eyebrow">{{ stageLabel }} {{ session.items.length }} 题 · {{ session.practiceDate }}</p>
-                  <h2>第 {{ session.cursor + 1 }} 题<span> / {{ session.items.length }}</span></h2>
+                  <h2>第 {{ stageIndex + 1 }} 题<span> / {{ session.items.length }}</span></h2>
                 </div>
                 <div class="daily-stats">
                   <div class="daily-stat"><strong>{{ answered }}</strong><small>已答</small></div>
                   <div class="daily-stat"><strong>{{ answered ? Math.round(right / answered * 100) : 0 }}%</strong><small>正确率</small></div>
                 </div>
               </header>
-              <ol class="daily-track" aria-label="作答进度">
+              <ol v-if="!quickView" class="daily-track" aria-label="作答进度">
                 <li
                   v-for="(entry, index) in session.items"
                   :key="entry.code"
@@ -699,45 +709,36 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
                 </aside>
               </div>
               <div class="daily-bar">
-                <button type="button" class="btn" :disabled="busy || session.cursor === 0" @click="move(-1)">上一题</button>
-                <button type="button" class="btn" :disabled="busy || session.cursor + 1 >= session.items.length" @click="move(1)">下一题</button>
-                <button v-if="session.status === 'active'" type="button" class="btn primary" :disabled="busy" @click="finish">结束本轮</button>
-                <p class="daily-hint">键盘 A / B / C / D 作答 · ← → 翻题 · 点上方色块可直接跳题</p>
+                <button v-if="!quickView" type="button" class="btn" :disabled="busy || session.cursor === 0" @click="move(-1)">上一题</button>
+                <button v-if="quickView" type="button" class="btn primary" :disabled="busy || !item.selectedOption" @click="openQuickPractice">下一题</button>
+                <button v-else type="button" class="btn" :disabled="busy || session.cursor + 1 >= session.items.length" @click="move(1)">下一题</button>
+                <button v-if="!quickView && session.status === 'active'" type="button" class="btn primary" :disabled="busy" @click="finish">结束本轮</button>
+                <p class="daily-hint">{{ quickView ? '键盘 A / B / C / D 作答 · → 直接下一题' : '键盘 A / B / C / D 作答 · ← → 翻题 · 点上方色块可直接跳题' }}</p>
               </div>
             </template>
             <template v-else>
-              <section class="card" :class="{ 'quick-question': quickView }">
+              <section class="card">
                 <QuizQuestionCard
                   :question="question"
                   :selected="item.selectedOption"
                   :answer="item.correctOption"
                   :wrong-times="wrongTimesByCode.get(item.code) ?? 0"
                   show-code
-                  :revealed="!isTest && (!!item.selectedOption || session.status !== 'active')"
-                  :busy="busy || (!isTest && !!item.selectedOption) || session.status !== 'active'"
+                  :revealed="!!item.selectedOption || session.status !== 'active'"
+                  :busy="busy || !!item.selectedOption || session.status !== 'active'"
                   @choose="choose"
                 >
-                  <template v-if="!quickView" #meta><span class="pill blue">{{ isTest ? '测试 · 交卷后查看解析' : session.title }}</span></template>
-                  <template v-if="!quickView" #count><span class="qcount">第 {{ session.cursor + 1 }} / {{ session.items.length }} 题</span></template>
-                  <template v-if="!quickView" #progress><div class="progress"><div class="progress-bar" :style="{ width: answered / session.items.length * 100 + '%' }" /></div></template>
+                  <template #meta><span class="pill blue">{{ isTest ? '测试 · 交卷后查看解析' : session.title }}</span></template>
+                  <template #count><span class="qcount">第 {{ session.cursor + 1 }} / {{ session.items.length }} 题</span></template>
+                  <template #progress><div class="progress"><div class="progress-bar" :style="{ width: answered / session.items.length * 100 + '%' }" /></div></template>
                   <ExplanationEditor v-if="canEditExplanation && !isTest && item.selectedOption" :key="question.code" :question="question" @saved="applyExplanation" />
-                  <div v-if="quickView && item.selectedOption" class="actions quick-actions">
-                    <span class="quick-saved" role="status"><Check aria-hidden="true" /> 作答已保存</span>
-                  </div>
-                  <div v-else-if="!quickView" class="actions">
+                  <div class="actions">
                     <button type="button" :class="isTest ? 'study-button' : 'btn'" :disabled="busy || session.cursor === 0" @click="move(-1)">上一题</button>
                     <button type="button" :class="isTest ? 'study-button' : 'btn'" :disabled="busy || session.cursor + 1 >= session.items.length" @click="move(1)">下一题</button>
                     <button v-if="session.status === 'active'" type="button" class="push" :class="isTest ? 'study-button study-button--primary' : 'btn primary'" :disabled="busy" @click="finish">{{ isTest ? '交卷' : '结束本轮' }}</button>
                   </div>
                 </QuizQuestionCard>
               </section>
-              <button
-                v-if="quickView"
-                type="button"
-                class="btn primary quick-next-button"
-                :disabled="busy || !item.selectedOption"
-                @click="openQuickPractice"
-              >下一题 <ArrowRight aria-hidden="true" /></button>
             </template>
           </div>
 

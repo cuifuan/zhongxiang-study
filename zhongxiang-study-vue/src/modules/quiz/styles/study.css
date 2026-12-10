@@ -633,36 +633,7 @@ html[data-theme='sepia'] .study-page .study-score {
 
 .study-page .study-focus { scroll-margin-top: 16px; }
 
-.study-page .quick-question-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 960px) 124px;
-  align-items: start;
-  gap: 22px;
-}
-
-.study-page .quick-question {
-  box-shadow: 0 8px 28px #213c7410;
-}
-
-.study-page .quick-next-button {
-  position: sticky;
-  inset-block-start: 24px;
-  margin-block-start: 32px;
-}
-
-@media (max-width: 900px) {
-  .study-page .quick-question-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .study-page .quick-next-button {
-    position: static;
-    justify-self: end;
-    min-width: 124px;
-    margin-block-start: 0;
-  }
-}
+/* 随手刷已并入每日 20 题的答题舞台（.daily-stage），原先的单栏快捷布局样式一并移除。 */
 
 .study-page .stem { font-size: clamp(16px, 1.6vw, 19px); }
 .study-page .opt:not(.is-right, .is-wrong, .is-picked) { background: var(--bg); }
@@ -708,21 +679,6 @@ html[data-theme='sepia'] .study-page .study-score {
   box-shadow: 0 4px 10px rgb(41 83 196 / 24%);
 }
 
-.study-page .quick-actions {
-  align-items: center;
-  padding-top: 12px;
-  margin-top: 16px;
-}
-
-.study-page .quick-saved {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.study-page .quick-saved svg { width: 16px; height: 16px; color: #168277; }
 .study-page .quick-import {
   max-width: 960px;
   margin-top: 14px;
