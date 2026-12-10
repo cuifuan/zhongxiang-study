@@ -150,10 +150,42 @@ function checkDrill(exercise: CaseExercise) {
   drill.hit = total ? Math.round(hit / total * 100) : 0
   drill.miss = missed
   persist()
+  pushDrillAnswer(exercise)
 }
+const drillSaveTimers = new Map<string, ReturnType<typeof setTimeout>>()
 function setDrillSelf(exercise: CaseExercise, value: string) {
   drillAnswer(exercise).self = value
   persist()
+  clearTimeout(drillSaveTimers.get(exercise.id))
+  drillSaveTimers.set(exercise.id, setTimeout(() => pushDrillAnswer(exercise), 400))
+}
+/**
+ * 句式跟打同样计入当日案例小练：按小题逐条落库，和「自由作答」共用同一张表与同一套当日判定。
+ *
+ * <p>跟打没有采分点勾选，score 传 null，避免把命中率误记成自评成绩污染正确率；
+ * 只有真的打过字才提交，空提交不该点亮「案例小题 1 道」。
+ */
+function pushDrillAnswer(exercise: CaseExercise) {
+  if (!currentAccount.value) return
+  const drill = drillAnswer(exercise)
+  if (!drill.lines.some(line => (line ?? '').trim())) {
+    message.value = '先在右边照着打一遍，再点「对照采分点」。'
+    return
+  }
+  const clientDate = todayClientDate()
+  const pending = drill.lines.map((line, index) => saveCaseAnswer({
+    sectionCode: exercise.id,
+    questionCode: `q${index + 1}`,
+    answerText: line ?? '',
+    score: null,
+    checkedPoints: [],
+    clientDate,
+  }))
+  void Promise.allSettled(pending).then(results => {
+    message.value = results.some(item => item.status === 'rejected')
+      ? '跟打已存本机，云端同步失败，稍后可重试。'
+      : '已计入今日案例小练'
+  })
 }
 async function openCase(id: string) {
   if (await navigateCase(id)) {
@@ -434,6 +466,7 @@ async function copyEssay() {
           <button type="button" v-for="opt in [{ v: 'red', t: '看红字打全了' }, { v: 'blind', t: '不看红字也能打全' }, { v: 'miss', t: '对照后仍有漏项' }]" :key="opt.v"
             class="drill-chip" :class="{ on: drillAnswer(exercise).self === opt.v }" @click="setDrillSelf(exercise, opt.v)">{{ opt.t }}</button>
         </div>
+        <p v-if="message" class="case-copy-hint" role="status">{{ message }}</p>
       </div>
     </section>
   </template>
