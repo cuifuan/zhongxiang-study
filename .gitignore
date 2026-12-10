@@ -1,7 +1,15 @@
+# ---- 文档：只发布使用说明；内部审计、阶段日志与私有脚本不入库 ----
+!docs/
+docs/PROJECT_AUDIT.md
+docs/STAGE_LOG.md
+docs/private/
+
 # ---- 运行时数据（不入库）----
 runtime/
 backups/
 releases/
+/config/
+/app/
 *.db
 *.db-wal
 *.db-shm
@@ -23,6 +31,9 @@ node_modules/
 .env.local
 *.pem
 *.key
+
+# ---- 工具本地数据 ----
+.workbuddy/
 
 # ---- IDE / 系统 ----
 .idea/

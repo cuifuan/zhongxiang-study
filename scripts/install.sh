@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 首次安装：检查 Java、建立目录、放入程序与题库、生成令牌密钥，然后启动。
-# 用法：scripts/install.sh [--jar <jar>] [--bank <question-bank.db>] [--dir <安装目录>] [--no-start]
+# 用法：scripts/install.sh --bank <question-bank.db> [--jar <jar>] [--dir <安装目录>] [--no-start]
+# 题库不随程序发布；已有题库时只校验不覆盖。
 #
 # 不修改系统环境变量、不安装 Java、不覆盖已存在的题库或个人数据。
 
@@ -47,6 +48,15 @@ fi
 JAR_LISTING="$(unzip -l "$JAR_SOURCE" 2>/dev/null || true)"
 case "$JAR_LISTING" in *BOOT-INF/classes/*) ;; *) die "不是可用的 Spring Boot 程序包：$JAR_SOURCE" ;; esac
 
+# 题库不随程序发布：数据目录里没有题库时，必须由 --bank 或安装包 bank/ 目录提供。
+if [ ! -f "$DATA_DIR/question-bank.db" ]; then
+  if [ -z "$BANK_INPUT" ] && [ -f "$INSTALL_DIR/bank/question-bank.db" ]; then
+    BANK_INPUT="$INSTALL_DIR/bank/question-bank.db"
+  fi
+  [ -n "$BANK_INPUT" ] && [ -f "$BANK_INPUT" ] \
+    || die "缺少题库文件。请用 --bank <question-bank.db> 指定，或把题库放到 $INSTALL_DIR/bank/question-bank.db。"
+fi
+
 SOURCE_ABS="$(cd "$(dirname "$JAR_SOURCE")" && pwd)/$(basename "$JAR_SOURCE")"
 if [ "$SOURCE_ABS" != "$JAR" ]; then
   TMP_JAR="$APP_HOME/.zhongxiang-java.new.jar"
@@ -61,15 +71,8 @@ fi
 if [ -f "$DATA_DIR/question-bank.db" ]; then
   log "检测到已有题库，保持不动：$DATA_DIR/question-bank.db"
 else
-  if [ -z "$BANK_INPUT" ] && [ -f "$INSTALL_DIR/bank/question-bank.db" ]; then
-    BANK_INPUT="$INSTALL_DIR/bank/question-bank.db"
-  fi
-  if [ -n "$BANK_INPUT" ] && [ -f "$BANK_INPUT" ]; then
-    cp "$BANK_INPUT" "$DATA_DIR/question-bank.db"
-    log "已放入题库：$DATA_DIR/question-bank.db（sha256 $(file_sha256 "$DATA_DIR/question-bank.db")）"
-  else
-    warn "没有随包题库；首次启动会使用 JAR 内的题库副本（若存在）。"
-  fi
+  cp "$BANK_INPUT" "$DATA_DIR/question-bank.db"
+  log "已放入题库：$DATA_DIR/question-bank.db（sha256 $(file_sha256 "$DATA_DIR/question-bank.db")）"
 fi
 
 ensure_secret

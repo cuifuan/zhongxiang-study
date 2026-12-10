@@ -21,6 +21,7 @@ done
 JAVA="$(find_java)" || die "未找到 Java 17+。请安装 LTS JDK（如 Temurin 17/21），或设置 ZX_JAVA_HOME 指向 JDK 目录；本脚本不会改动你的全局 Java 配置。"
 [ -f "$JAR" ] || die "未找到程序文件：$JAR。请先运行 scripts/install.sh 或把 JAR 放到 app/zhongxiang-java.jar。"
 ensure_layout
+[ -f "$DATA_DIR/question-bank.db" ] || die "缺少题库文件：$DATA_DIR/question-bank.db。首次使用请运行 scripts/install.sh --bank <question-bank.db>。"
 ensure_secret
 load_secret
 

@@ -6,14 +6,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
-import org.springframework.core.io.ClassPathResource;
 
 import javax.sql.DataSource;
-import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -25,20 +21,19 @@ import java.sql.Statement;
  * <p>挂载而不是合并，是为了让题库文件整体替换即可升级，个人数据文件永不被覆盖；
  * 两库同连接后仍可跨表 JOIN，mapper 里的关联查询不用拆成两段代码。
  *
+ * <p>题库随安装包单独提供，不打进 JAR：程序更新只换代码，绝不夹带或覆盖题库。
+ *
  * @author ekko
  */
 @Slf4j
 @Configuration
 public class DataSourceConfig {
 
-    /** 代码仓库内随包发布的题库初始版本。 */
-    private static final String BUNDLED_BANK = "bank/question-bank.db";
-
     @Bean
     @Primary
     public DataSource dataSource(AppPaths paths) {
         paths.ensureDirectories();
-        ensureBankFile(paths.bankDb());
+        requireBankFile(paths.bankDb());
 
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:sqlite:" + paths.personalDb());
@@ -52,22 +47,14 @@ public class DataSourceConfig {
         return dataSource;
     }
 
-    private void ensureBankFile(Path bank) {
-        if (Files.exists(bank)) {
+    private void requireBankFile(Path bank) {
+        if (Files.isRegularFile(bank)) {
             return;
         }
-        ClassPathResource bundled = new ClassPathResource(BUNDLED_BANK);
-        if (!bundled.exists()) {
-            throw new IllegalStateException(
-                    "缺少题库文件：" + bank + "，且程序内没有随包题库 " + BUNDLED_BANK);
-        }
-        try (InputStream in = bundled.getInputStream()) {
-            Files.createDirectories(bank.getParent());
-            Files.copy(in, bank, StandardCopyOption.REPLACE_EXISTING);
-            log.info("已从随包题库初始化：{}", bank);
-        } catch (IOException e) {
-            throw new IllegalStateException("复制随包题库失败：" + bank, e);
-        }
+        throw new IllegalStateException(
+                "缺少题库文件：" + bank
+                        + "。首次使用请执行 scripts/install.sh --bank <question-bank.db>，"
+                        + "或把题库文件放到该位置后重新启动");
     }
 
     private String attach(Path bank) {

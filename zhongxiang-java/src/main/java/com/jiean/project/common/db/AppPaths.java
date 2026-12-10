@@ -13,7 +13,7 @@ import java.util.Locale;
  *
  * <p>数据目录与程序目录彻底分离：题库和个人数据都放在用户数据目录下，删掉程序不影响成绩。
  * 默认位置：macOS {@code ~/Library/Application Support/ZhongxiangStudy}，
- * Windows {@code %APPDATA%\ZhongxiangStudy}，其他系统 {@code ~/.local/share/zhongxiang-study}。
+ * Windows {@code %APPDATA%\ZhongxiangStudy}，Linux {@code ${XDG_DATA_HOME:-~/.local/share}/ZhongxiangStudy}。
  * 可用 {@code ZX_DATA_DIR} 或 {@code app.data-dir} 覆盖。
  *
  * @author ekko
@@ -73,6 +73,11 @@ public class AppPaths {
                     ? home.resolve("AppData/Roaming/ZhongxiangStudy")
                     : Path.of(appData, "ZhongxiangStudy");
         }
-        return home.resolve(".local/share/zhongxiang-study");
+        String xdgData = System.getenv("XDG_DATA_HOME");
+        Path dataHome =
+                xdgData == null || xdgData.isBlank()
+                        ? home.resolve(".local/share")
+                        : Path.of(xdgData);
+        return dataHome.resolve("ZhongxiangStudy");
     }
 }

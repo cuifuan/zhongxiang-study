@@ -77,6 +77,28 @@
     </dependencies>
 
     <build>
+        <resources>
+            <!-- 只对配置文件做占位符替换；题库不随程序发布，更新 JAR 不得夹带或覆盖用户的题库文件。 -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>application*.yml</include>
+                    <include>application*.yaml</include>
+                    <include>application*.properties</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>application*.yml</exclude>
+                    <exclude>application*.yaml</exclude>
+                    <exclude>application*.properties</exclude>
+                    <exclude>bank/question-bank.db</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

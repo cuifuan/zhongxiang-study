@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """从开发库导出一份自包含的题库 SQLite 文件（question-bank.db）。
 
-这个脚本只在维护者本机运行，用来生成随程序发布的题库：
+这个脚本只在维护者本机运行，用来生成独立发布的题库文件：
   * 只导出「内容表」，不带任何个人作答、错题、账号数据；
   * 题目、单词、助记词、案例小题各生成一个稳定的 UUIDv5，供个人库跨版本引用；
   * 导出后自检行数与唯一性，并写出带 SHA-256 的清单文件。
 
 用法：
-    python3 scripts/build_bank_db.py --source-db x_boot_dev --psql-user cuifuan
+    python3 scripts/build_bank_db.py --source-db x_boot_dev --psql-user postgres
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ WORD_BANKS = {
     "id": 2,
     "code": "zhongxiang-vocabulary",
     "name": "软考中项 英语词汇",
-    "description": "从原单词题库与高项单词题库合并，共 155 条",
+    "description": "合并旧版单词题库，共 155 条",
 }
 BANK_VERSION = "2026.12.1"
 SCHEMA_VERSION = 1
@@ -410,7 +410,7 @@ def main() -> int:
         "thirdPartyExcluded": args.without_third_party,
         "changeList": [
             "首个开源版本：中项选择题 528 条（489 条启用、39 条下架保留）",
-            "英语词汇 155 条，合并原「单词题库」与「高项单词题库」",
+            "英语词汇 155 条，合并旧版单词题库",
             "速记 100 条、案例 2 卷 10 节 36 题",
         ]
         + (["本版本使用 --without-third-party：已排除培训机构回忆版案例"] if args.without_third_party else [])
