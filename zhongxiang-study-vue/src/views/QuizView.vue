@@ -526,11 +526,18 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
             <small>系统集成项目管理工程师 · 第 3 版</small>
           </span>
         </div>
+        <div v-if="quickView" class="hub-topbar-page">
+          <p class="hub-eyebrow">软考中项 · 第 3 版</p>
+          <h1>{{ currentTitle }}</h1>
+        </div>
         <div class="hub-topbar-tools">
           <p v-if="state" class="hub-today">
             <span>今日</span><strong>{{ todayStat?.todayAnswered ?? 0 }}</strong><span>题</span>
             <em v-if="todayStat?.todayAnswered">正确率 {{ todayRate }}%</em>
           </p>
+          <button v-if="quickView && state && canLookup" type="button" class="hub-btn hub-btn--ghost hub-topbar-lookup" :disabled="loading" @click="openLookup">
+            <Search aria-hidden="true" /><span>查题号</span>
+          </button>
           <ThemeSwitch />
           <button
             type="button"
@@ -622,11 +629,11 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
         <RouterView />
       </main>
       <main v-else class="main" :aria-busy="busy || loading">
-        <header v-if="!(stageView && session)" class="hub-page-head">
+        <!-- 选择题（随手刷）把页面标题移到顶栏，正文区整块让给答题舞台 -->
+        <header v-if="!quickView && !(stageView && session)" class="hub-page-head">
           <div class="hub-page-head-copy">
             <p class="hub-eyebrow">软考中项 · 第 3 版</p>
             <h1>{{ currentTitle }}</h1>
-            <p v-if="quickView">答完即保存，下次接着刷。</p>
           </div>
           <div v-if="state && canLookup" class="hub-page-head-actions">
             <button type="button" class="hub-btn hub-btn--ghost" :disabled="loading" @click="openLookup"><Search aria-hidden="true" /> 查题号</button>

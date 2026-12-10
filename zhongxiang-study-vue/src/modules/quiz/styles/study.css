@@ -777,6 +777,28 @@ html[data-theme='sepia'] .study-page .study-score {
 .study-page .hub-brand-copy strong { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }
 .study-page .hub-brand-copy small { color: var(--muted); font-size: 11.5px; font-weight: 500; line-height: 1.3; }
 .study-page .hub-topbar-tools { display: flex; align-items: center; gap: 10px; flex: none; }
+/* 选择题页标题搬进顶栏：靠左紧贴品牌，中间用竖线与品牌分隔 */
+.study-page .hub-topbar-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  margin-right: auto;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+.study-page .hub-topbar-page .hub-eyebrow { margin: 0; font-size: 11px; letter-spacing: .04em; }
+.study-page .hub-topbar-page h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .study-page .hub-today {
   display: inline-flex;
   align-items: baseline;
@@ -1325,6 +1347,9 @@ html[data-theme='sepia'] .study-page .hub-btn--primary { border-color: var(--blu
   .study-page { --hub-topbar-height: 56px; }
   .study-page .hub-topbar-inner { padding-inline: 14px; }
   .study-page .hub-menu-toggle { display: inline-flex; }
+  /* 手机端顶栏本就拥挤，标题与查题号文案收起 */
+  .study-page .hub-topbar-page { display: none; }
+  .study-page .hub-topbar-lookup span { display: none; }
   /* 手机端侧栏本就是抽屉，折叠按钮无意义，避免两个开关打架 */
   .study-page .hub-nav-collapse { display: none; }
   .study-page .hub-today { display: none; }
