@@ -323,6 +323,13 @@ html[data-theme='sepia'] .quiz-page{
 .quiz-page.is-daily{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 .quiz-page.is-daily .layout{flex:1;min-height:0;max-width:none;margin:0;width:100%}
 .quiz-page.is-daily .main{display:flex;flex-direction:column;min-height:0;padding:14px 24px 16px}
+/*
+ * 答完进入回看态（得分率 + 知识短板分析）：答题时的滚动容器 .daily-card / .daily-body 已经不在，
+ * 若继续保留 100dvh + overflow:hidden，长列表会被裁掉且整页滚不动。
+ * 这里只解除高度锁定，排版仍沿用每日舞台的宽度与内边距。
+ */
+.quiz-page.is-daily.is-review{height:auto;min-height:100dvh;overflow:visible}
+.quiz-page.is-daily.is-review .main{overflow:visible}
 .quiz-page .daily-stage{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1180px;margin:0 auto}
 .quiz-page .daily-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 10px}
 .quiz-page .daily-head-copy{min-width:0}

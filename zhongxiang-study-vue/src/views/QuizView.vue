@@ -485,7 +485,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
 </script>
 
 <template>
-  <div ref="studyPage" class="quiz-page study-page" :class="{ 'is-daily': stageView }">
+  <div ref="studyPage" class="quiz-page study-page" :class="{ 'is-daily': stageView, 'is-review': reviewing }">
     <header class="hub-topbar">
       <div class="hub-topbar-inner">
         <div class="hub-brand">
