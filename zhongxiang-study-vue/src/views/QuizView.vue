@@ -698,9 +698,22 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
                     <span class="daily-progress-num">{{ stageIndex + 1 }} / {{ session.items.length }}</span>
                   </div>
                 </div>
-                <div class="daily-stats">
-                  <div class="daily-stat"><strong>{{ answered }}</strong><small>已答</small></div>
-                  <div class="daily-stat"><strong>{{ answered ? Math.round(right / answered * 100) : 0 }}%</strong><small>正确率</small></div>
+                <div class="daily-head-side">
+                  <div class="daily-stats">
+                    <div class="daily-stat"><strong>{{ answered }}</strong><small>已答</small></div>
+                    <div class="daily-stat"><strong>{{ answered ? Math.round(right / answered * 100) : 0 }}%</strong><small>正确率</small></div>
+                  </div>
+                  <p class="daily-keyhint">
+                    <b>A</b><b>B</b><b>C</b><b>D</b>
+                    <span>作答</span>
+                    <i>·</i>
+                    <b v-if="quickView">→</b>
+                    <template v-else><b>←</b><b>→</b></template>
+                    <span>{{ quickView ? '下一题' : '翻题' }}</span>
+                    <template v-if="!quickView">
+                      <i>·</i><span>点上方色块跳题</span>
+                    </template>
+                  </p>
                 </div>
               </header>
               <ol v-if="!quickView" class="daily-track" aria-label="作答进度">
@@ -752,7 +765,6 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
                 <button v-if="quickView" type="button" class="btn primary" :disabled="busy || !item.selectedOption" @click="openQuickPractice">下一题</button>
                 <button v-else type="button" class="btn" :disabled="busy || session.cursor + 1 >= session.items.length" @click="move(1)">下一题</button>
                 <button v-if="!quickView && session.status === 'active'" type="button" class="btn primary" :disabled="busy" @click="finish">结束本轮</button>
-                <p class="daily-hint">{{ quickView ? '键盘 A / B / C / D 作答 · → 直接下一题' : '键盘 A / B / C / D 作答 · ← → 翻题 · 点上方色块可直接跳题' }}</p>
               </div>
             </template>
             <template v-else>

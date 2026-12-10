@@ -366,15 +366,33 @@ html[data-theme='sepia'] .quiz-page{
 .quiz-page .daily-card .opt .letter{flex:0 0 28px;height:28px;border-radius:50%;font-size:13.5px;margin-top:0}
 .quiz-page .daily-bar{flex:none;display:flex;align-items:center;gap:10px;margin-top:12px}
 .quiz-page .daily-bar .btn{min-height:42px;padding:8px 18px;border-radius:12px;font-size:15px}
-.quiz-page .daily-hint{margin:0 0 0 auto;color:var(--muted);font-size:12px}
+/* 键盘提示：从底栏角落挪到题头右上，做成键帽胶囊，才看得见 */
+.quiz-page .daily-head-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
+.quiz-page .daily-keyhint{
+  display:inline-flex;align-items:center;gap:5px;
+  margin:0;padding:5px 10px;
+  border:1px solid var(--line);border-radius:999px;
+  background:var(--surface-3);color:var(--muted);
+  font-size:12px;white-space:nowrap;
+}
+.quiz-page .daily-keyhint b{
+  display:inline-grid;place-items:center;
+  min-width:20px;height:20px;padding:0 5px;
+  border:1px solid var(--line-strong);border-radius:5px;
+  background:var(--card);color:var(--text);
+  font-size:11px;font-weight:700;line-height:1;
+}
+.quiz-page .daily-keyhint i{color:var(--line-strong);font-style:normal}
 @media(max-width:900px){
   .quiz-page.is-daily .main{padding:12px 14px 12px}
   .quiz-page .daily-head{flex-direction:column;align-items:flex-start;gap:8px}
+  .quiz-page .daily-head-side{align-items:flex-start;width:100%}
   .quiz-page .daily-stats{width:100%}
   .quiz-page .daily-stat{flex:1}
   .quiz-page .daily-body{grid-template-columns:minmax(0,1fr);overflow:auto}
   .quiz-page .daily-card,.quiz-page .daily-aside{overflow:visible}
-  .quiz-page .daily-hint{display:none}
+  /* 手机上没键盘，键帽提示没有意义 */
+  .quiz-page .daily-keyhint{display:none}
 }
 @media(max-width:640px){
   .quiz-page .daily-head h2{font-size:22px}
