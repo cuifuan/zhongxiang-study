@@ -2,8 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { ElButton } from 'element-plus'
 import { fetchBanks } from '@/modules/quiz/api/banks'
-import GaoxiangVocabularyPractice from '@/modules/quiz/components/GaoxiangVocabularyPractice.vue'
-import { GAOXIANG_STUDY_PATH } from '@/modules/quiz/constants/routes'
+import VocabularyPractice from '@/modules/quiz/components/VocabularyPractice.vue'
+import { STUDY_PATH } from '@/modules/quiz/constants/routes'
 import { VOCABULARY_BANK_CODE, ZHONGXIANG_VOCABULARY_TITLE } from '@/modules/quiz/constants/vocabulary'
 import '@/modules/quiz/styles/vocabulary.css'
 
@@ -34,7 +34,7 @@ onMounted(checkBank)
         <h1 id="vocabulary-title">{{ ZHONGXIANG_VOCABULARY_TITLE }}</h1>
         <p>练习真题里的英语术语，先复习到期单词，再学新词。</p>
       </div>
-      <RouterLink v-if="hasBank" class="vocabulary-study-link" :to="GAOXIANG_STUDY_PATH">
+      <RouterLink v-if="hasBank" class="vocabulary-study-link" :to="STUDY_PATH">
         返回中项学习中心 <span aria-hidden="true">↗</span>
       </RouterLink>
     </header>
@@ -44,7 +44,7 @@ onMounted(checkBank)
       <p>{{ error }}</p>
       <ElButton @click="checkBank">重试</ElButton>
     </div>
-    <GaoxiangVocabularyPractice v-else-if="hasBank" />
+    <VocabularyPractice v-else-if="hasBank" />
     <div v-else class="vocabulary-card">
       <h2>当前账号没有单词题库</h2>
     </div>

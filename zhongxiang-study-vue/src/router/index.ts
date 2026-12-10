@@ -2,8 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { nextTick } from 'vue'
 import { APP_NAME } from '@/shared/constants/app'
 import { QUIZ_RECORDS_PATH } from '@/modules/quiz/constants/banks'
-import { LEGACY_VOCABULARY_PATH, VOCABULARY_PATH, ZHONGXIANG_VOCABULARY_PATH, ZHONGXIANG_VOCABULARY_TITLE } from '@/modules/quiz/constants/vocabulary'
-import { GAOXIANG_STUDY_PATH, QUIZ_ADMIN_PAGE_PATH, QUIZ_PAGE_PATH } from '@/modules/quiz/constants/routes'
+import { VOCABULARY_PATH, ZHONGXIANG_VOCABULARY_PATH, ZHONGXIANG_VOCABULARY_TITLE } from '@/modules/quiz/constants/vocabulary'
+import { STUDY_PATH, QUIZ_ADMIN_PAGE_PATH, QUIZ_PAGE_PATH } from '@/modules/quiz/constants/routes'
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,7 +12,7 @@ export const router = createRouter({
   },
   routes: [
     {
-      path: GAOXIANG_STUDY_PATH,
+      path: STUDY_PATH,
       component: () => import('@/views/QuizView.vue'),
       meta: { title: '学习中心', favicon: `${import.meta.env.BASE_URL}favicon-zhongxiang.svg` },
       children: [
@@ -22,7 +22,7 @@ export const router = createRouter({
           meta: { title: ZHONGXIANG_VOCABULARY_TITLE },
         },
         {
-          // 相对 GAOXIANG_STUDY_PATH；嵌在 QuizView 内，左侧学习导航保持可见。
+          // 相对 STUDY_PATH；嵌在 QuizView 内，左侧学习导航保持可见。
           path: 'mnemonic',
           component: () => import('@/modules/quiz/views/MnemonicTrainView.vue'),
           meta: { title: '口诀速练' },
@@ -35,20 +35,16 @@ export const router = createRouter({
       meta: { title: '题库管理' },
     },
     {
-      path: LEGACY_VOCABULARY_PATH,
-      redirect: ZHONGXIANG_VOCABULARY_PATH,
-    },
-    {
       path: QUIZ_RECORDS_PATH,
-      redirect: to => ({ path: GAOXIANG_STUDY_PATH, query: to.query, hash: to.hash }),
+      redirect: to => ({ path: STUDY_PATH, query: to.query, hash: to.hash }),
     },
     ...[QUIZ_PAGE_PATH, VOCABULARY_PATH].map(path => ({
       path,
-      redirect: GAOXIANG_STUDY_PATH,
+      redirect: STUDY_PATH,
     })),
     {
       path: '/:pathMatch(.*)*',
-      redirect: GAOXIANG_STUDY_PATH,
+      redirect: STUDY_PATH,
     },
   ],
 })

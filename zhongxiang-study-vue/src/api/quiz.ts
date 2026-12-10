@@ -38,7 +38,6 @@ export const moveQuiz = (id: number, cursor: number) => request<QuizWorkspace>(`
 export const finishQuiz = (id: number) => request<QuizWorkspace>(`/sessions/${id}/finish`, 'POST')
 export const restartQuiz = (id: number) => request<QuizWorkspace>(`/sessions/${id}/restart`, 'POST')
 export const clearQuizWrong = () => request<QuizWorkspace>('/wrong', 'DELETE')
-export const importQuizLegacy = (state: unknown) => request<QuizWorkspace>('/legacy-import', 'POST', state)
 
 export interface CaseQuestionRef {
   id: number; code: string; sectionCode: string; paperCode: string

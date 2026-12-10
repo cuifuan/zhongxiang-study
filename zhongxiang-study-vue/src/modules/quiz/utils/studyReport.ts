@@ -1,5 +1,5 @@
 import type { QuizQuestion, QuizSession, QuizWrong } from '@/api/quiz'
-import { QUICK_PRACTICE_MODE, STUDY_GROUPS, STUDY_PASS_PERCENT, STUDY_PLAN_TARGETS } from '@/modules/quiz/constants/gaoxiang'
+import { QUICK_PRACTICE_MODE, STUDY_GROUPS, STUDY_PASS_PERCENT, STUDY_PLAN_TARGETS } from '@/modules/quiz/constants/study'
 
 export function roundPercent(session: QuizSession) {
   const total = session.mode === QUICK_PRACTICE_MODE

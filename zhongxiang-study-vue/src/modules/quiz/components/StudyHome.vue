@@ -4,9 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { ArrowRight, Check, DataLine } from '@element-plus/icons-vue'
 import type { CaseToday, QuizMode, QuizQuestion, QuizSession, QuizWorkspace } from '@/api/quiz'
 import { getCaseToday } from '@/api/quiz'
-import { STUDY_DAILY_GOAL, STUDY_PLAN_TARGETS, STUDY_SECTION_SEPARATOR } from '@/modules/quiz/constants/gaoxiang'
-import type { StudyView } from '@/modules/quiz/constants/gaoxiang'
-import { roundPercent, roundStatus, studyDayCounts, studyGroups } from '@/modules/quiz/utils/gaoxiangReport'
+import { STUDY_DAILY_GOAL, STUDY_PLAN_TARGETS, STUDY_SECTION_SEPARATOR } from '@/modules/quiz/constants/study'
+import type { StudyView } from '@/modules/quiz/constants/study'
+import { roundPercent, roundStatus, studyDayCounts, studyGroups } from '@/modules/quiz/utils/studyReport'
 
 const props = defineProps<{
   view: StudyView

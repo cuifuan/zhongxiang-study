@@ -1,8 +1,8 @@
 import type { MnemonicMode, MnemonicStage, MnemonicStatus } from '@/modules/quiz/types/mnemonic'
-import { GAOXIANG_STUDY_PATH } from '@/modules/quiz/constants/routes'
+import { STUDY_PATH } from '@/modules/quiz/constants/routes'
 
-/** 助记词训练页路由：学习中心的子路由，跟着 GAOXIANG_STUDY_PATH 走。 */
-export const MNEMONIC_PATH = `${GAOXIANG_STUDY_PATH}/mnemonic`
+/** 助记词训练页路由：学习中心的子路由，跟着 STUDY_PATH 走。 */
+export const MNEMONIC_PATH = `${STUDY_PATH}/mnemonic`
 
 /** 每组条数，与 5-3-1 模式的组容量一致。 */
 export const MNEMONIC_GROUP_SIZE = 20

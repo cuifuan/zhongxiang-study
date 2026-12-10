@@ -1,8 +1,6 @@
 export const VOCABULARY_API = '/api/quiz/vocabulary'
 export const VOCABULARY_PATH = '/quiz/words'
 export const ZHONGXIANG_VOCABULARY_PATH = '/zhongxiang/vocabulary'
-/** 旧地址保留重定向，避免收藏夹失效。 */
-export const LEGACY_VOCABULARY_PATH = '/gaoxiang/vocabulary'
 export const ZHONGXIANG_VOCABULARY_TITLE = '单词题库'
 export const VOCABULARY_BANK_CODE = 'zhongxiang-vocabulary'
 export const VOCABULARY_ROUND_SIZE = 10

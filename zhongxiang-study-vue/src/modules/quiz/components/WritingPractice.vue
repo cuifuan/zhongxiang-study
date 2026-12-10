@@ -4,8 +4,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { currentAccount } from '@/auth'
 import { saveCaseAnswer } from '@/api/quiz'
-import { STUDY_PASS_PERCENT } from '@/modules/quiz/constants/gaoxiang'
-import { CASE_DRILL, CASE_EXERCISES, ESSAY_STAGES } from '@/modules/quiz/data/gaoxiangWriting'
+import { STUDY_PASS_PERCENT } from '@/modules/quiz/constants/study'
+import { CASE_DRILL, CASE_EXERCISES, ESSAY_STAGES } from '@/modules/quiz/data/writing'
 
 type CaseExercise = typeof CASE_EXERCISES[number]
 type EssayStage = typeof ESSAY_STAGES[number]
@@ -29,7 +29,7 @@ const activeEssay = ref<EssayStage>(ESSAY_STAGES[0])
 const records = ref<WritingRecord>({ cases: {}, essays: {} })
 const message = ref('')
 const storageError = ref('')
-const storageKey = computed(() => `lifeos.gaoxiang.writing.v1.${currentAccount.value}`)
+const storageKey = computed(() => `zhongxiang.writing.v1.${currentAccount.value}`)
 const selectedCases = computed(() => CASE_EXERCISES.filter(exercise => exercise.id === activeCase.value))
 const essayDraft = computed(() => records.value.essays[activeEssay.value.id])
 

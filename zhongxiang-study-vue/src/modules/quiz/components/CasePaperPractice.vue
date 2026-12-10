@@ -25,7 +25,7 @@ const tip = ref('')
 const editorEl = ref<HTMLElement>()
 const materialEl = ref<HTMLElement>()
 let savedRange: Range | null = null
-const storageKey = computed(() => `lifeos.zhongxiang.casepaper.v2.${currentAccount.value}.${props.paper.id}`)
+const storageKey = computed(() => `zhongxiang.casepaper.v2.${currentAccount.value}.${props.paper.id}`)
 
 const flat = computed<FlatQuestion[]>(() => {
   const list: FlatQuestion[] = []

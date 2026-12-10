@@ -1,27 +1,27 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, ArrowRight, Check, Clock, Collection, DataLine, EditPen, Grid, List, Menu, Notebook, Reading, Search, Setting, Tickets, Warning } from '@element-plus/icons-vue'
-import GaoxiangTaskHistory from '@/modules/quiz/components/GaoxiangTaskHistory.vue'
-import GaoxiangStudyHome from '@/modules/quiz/components/GaoxiangStudyHome.vue'
-import GaoxiangExplanationEditor from '@/modules/quiz/components/GaoxiangExplanationEditor.vue'
+import TaskHistory from '@/modules/quiz/components/TaskHistory.vue'
+import StudyHome from '@/modules/quiz/components/StudyHome.vue'
+import ExplanationEditor from '@/modules/quiz/components/ExplanationEditor.vue'
 import { QUIZ_EXPLANATION_PERMISSION } from '@/modules/quiz/constants/admin'
 import { fetchStudyPermissions } from '@/api/access'
-import { GAOXIANG_STUDY_PATH, QUIZ_ADMIN_PAGE_PATH } from '@/modules/quiz/constants/routes'
+import { STUDY_PATH, QUIZ_ADMIN_PAGE_PATH } from '@/modules/quiz/constants/routes'
 import { MNEMONIC_PATH } from '@/modules/quiz/constants/mnemonic'
 import { ZHONGXIANG_VOCABULARY_PATH, ZHONGXIANG_VOCABULARY_TITLE } from '@/modules/quiz/constants/vocabulary'
-import GaoxiangWriting from '@/modules/quiz/components/GaoxiangWriting.vue'
-import { QUICK_PRACTICE_MODE, STUDY_NAVIGATION, STUDY_SUBJECTS, STUDY_TEST_MODES, STUDY_PASS_PERCENT, HIDDEN_VIEW_LABELS } from '@/modules/quiz/constants/gaoxiang'
-import type { StudyView } from '@/modules/quiz/constants/gaoxiang'
-import { roundPercent, roundStatus, studyDayCounts } from '@/modules/quiz/utils/gaoxiangReport'
+import WritingPractice from '@/modules/quiz/components/WritingPractice.vue'
+import { QUICK_PRACTICE_MODE, STUDY_NAVIGATION, STUDY_SUBJECTS, STUDY_TEST_MODES, STUDY_PASS_PERCENT, HIDDEN_VIEW_LABELS } from '@/modules/quiz/constants/study'
+import type { StudyView } from '@/modules/quiz/constants/study'
+import { roundPercent, roundStatus, studyDayCounts } from '@/modules/quiz/utils/studyReport'
 import { plainQuestionExplanation } from '@/modules/quiz/utils/questionExplanation'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import QuizQuestionCard from '@/components/QuizQuestionCard.vue'
 import ThemeSwitch from '@/shared/components/ThemeSwitch.vue'
-import { answerQuiz, clearQuizWrong, finishQuiz, getQuizQuestions, getQuizWorkspace, importQuizLegacy, moveQuiz, restartQuiz, startQuiz } from '@/api/quiz'
+import { answerQuiz, clearQuizWrong, finishQuiz, getQuizQuestions, getQuizWorkspace, moveQuiz, restartQuiz, startQuiz } from '@/api/quiz'
 import type { QuizMode, QuizQuestion, QuizSession, QuizWorkspace } from '@/api/quiz'
 import '@/assets/styles/quiz.css'
-import '@/modules/quiz/styles/gaoxiangStudy.css'
-import '@/modules/quiz/styles/gaoxiangButtons.css'
+import '@/modules/quiz/styles/study.css'
+import '@/modules/quiz/styles/studyButtons.css'
 
 const questions = ref<QuizQuestion[]>([])
 const state = ref<QuizWorkspace>()
@@ -76,9 +76,6 @@ const busy = ref(false)
 const loading = ref(true)
 const error = ref('')
 const notice = ref('')
-const legacy = ref<unknown>()
-const legacyRaw = ref('')
-const showLegacy = ref(false)
 const exportDialog = ref<HTMLDialogElement>()
 const lookupDialog = ref<HTMLDialogElement>()
 const lookupInput = ref<HTMLInputElement>()
@@ -237,7 +234,7 @@ function dailySession() { return state.value?.sessions.find(s => s.mode === 'dai
 /** 进行中的错题重练轮次：只续接当天的，隔天遗留的旧轮会被后端废弃并重新抽题。 */
 function wrongSession() { return state.value?.sessions.find(s => s.mode === 'wrong' && s.status === 'active' && s.practiceDate === state.value?.today) }
 async function openDaily() {
-  if (!state.value || showLegacy.value || busy.value) {
+  if (!state.value || busy.value) {
     return
   }
   let daily = dailySession()
@@ -250,7 +247,7 @@ async function openDaily() {
 }
 /** 错题重练沿用每日 20 题同一套舞台 UI：续接进行中的错题轮，否则向后台要 10 道随机错题。 */
 async function openWrongRound() {
-  if (!state.value || showLegacy.value || busy.value) {
+  if (!state.value || busy.value) {
     return
   }
   let round = wrongSession()
@@ -282,7 +279,7 @@ function showNextQuickQuestion(): boolean {
 }
 
 async function openQuickPractice() {
-  if (!state.value || busy.value || showLegacy.value || !questions.value.length || showNextQuickQuestion()) {
+  if (!state.value || busy.value || !questions.value.length || showNextQuickQuestion()) {
     return
   }
   if (await act(() => startQuiz(QUICK_PRACTICE_MODE)) && quickView.value) {
@@ -295,7 +292,7 @@ async function navigate(next: StudyView, chapter?: string) {
     return
   }
   const target = {
-    path: GAOXIANG_STUDY_PATH,
+    path: STUDY_PATH,
     query: { view: next === 'report' ? undefined : next, chapter },
   }
   if (router.resolve(target).fullPath === route.fullPath) {
@@ -408,48 +405,12 @@ async function copyExport() {
   try { await navigator.clipboard.writeText(exportText.value); notice.value = '已复制作答' }
   catch { notice.value = '复制失败，可选中文本复制或下载' }
 }
-function readLegacy() {
-  try {
-    legacyRaw.value = localStorage.getItem('fuan.gaoxiang.quiz.v1') ?? ''
-    if (!legacyRaw.value) return
-    const old = JSON.parse(legacyRaw.value)
-    if (old?.version === 1 && (old.history?.length || Object.keys(old.wrong ?? {}).length || old.daily?.ids?.length || old.domain?.ids?.length)) {
-      legacy.value = old; showLegacy.value = !state.value?.hasData
-    }
-  } catch { notice.value = '旧页记录无法读取；原数据未改动，可用文件导入。' }
-}
-async function importOld() {
-  if (!legacy.value) return
-  if (await act(() => importQuizLegacy(legacy.value))) {
-    showLegacy.value = false
-    await navigate(QUICK_PRACTICE_MODE)
-    notice.value = '旧页记录已导入，浏览器原记录仍保留。'
-  }
-}
-async function importFile(event: Event) {
-  const input = event.target as HTMLInputElement, file = input.files?.[0]
-  if (!file) return
-  try {
-    if (file.size > 2_000_000) throw new Error('记录文件过大')
-    const text = await file.text(), parsed: unknown = JSON.parse(text)
-    legacyRaw.value = text; legacy.value = parsed; showLegacy.value = true
-  } catch { error.value = '请选择有效的旧页 JSON 记录文件' }
-  input.value = ''
-}
-async function skipImport() {
-  if (!confirm('确定暂时跳过导入？开始新的选择题练测后，当前账号将无法再一键导入。')) {
-    return
-  }
-  showLegacy.value = false
-  await navigate(QUICK_PRACTICE_MODE)
-}
 async function load() {
   loading.value = true; error.value = ''
   try {
     const [bank, workspace] = await Promise.all([getQuizQuestions(), getQuizWorkspace()])
     questions.value = bank
     state.value = workspace
-    readLegacy()
     if (!childView.value) {
       await showStudyView(viewFromRoute(), chapterFromRoute())
     }
@@ -464,7 +425,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return target.isContentEditable || Boolean(target.closest('[contenteditable="true"]'))
 }
 function keydown(e: KeyboardEvent) {
-  if (childView.value || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target) || exportDialog.value?.open || lookupDialog.value?.open || busy.value || showLegacy.value || !session.value) return
+  if (childView.value || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target) || exportDialog.value?.open || lookupDialog.value?.open || busy.value || !session.value) return
   const key = e.key.toUpperCase()
   if (quickView.value && key === 'ARROWRIGHT' && item.value?.selectedOption) {
     e.preventDefault()
@@ -488,7 +449,7 @@ function loadStudy() {
 
 watch([() => route.path, () => route.query.view, () => route.query.chapter, () => route.query.testScope], (_current, _previous, onCleanup) => {
   showStudyTools.value = false
-  if (route.path !== GAOXIANG_STUDY_PATH) {
+  if (route.path !== STUDY_PATH) {
     return
   }
   if (!state.value) {
@@ -503,7 +464,7 @@ watch([() => route.path, () => route.query.view, () => route.query.chapter, () =
     // 浏览器前进、后退时，等当前答题操作结束再恢复目标页面。
     const stop = watch(busy, async () => {
       await nextTick()
-      if (route.path === GAOXIANG_STUDY_PATH && !busy.value) {
+      if (route.path === STUDY_PATH && !busy.value) {
         await showStudyView(viewFromRoute(), chapterFromRoute())
       }
     }, { once: true })
@@ -524,7 +485,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
 </script>
 
 <template>
-  <div ref="studyPage" class="quiz-page gaoxiang-study" :class="{ 'is-daily': stageView }">
+  <div ref="studyPage" class="quiz-page study-page" :class="{ 'is-daily': stageView }">
     <header class="hub-topbar">
       <div class="hub-topbar-inner">
         <div class="hub-brand">
@@ -540,14 +501,14 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
             <em v-if="todayStat?.todayAnswered">正确率 {{ todayRate }}%</em>
           </p>
           <ThemeSwitch />
-          <button type="button" class="hub-menu-toggle" aria-label="学习导航" :aria-expanded="showStudyTools" aria-controls="gaoxiang-tools" @click="showStudyTools = !showStudyTools">
+          <button type="button" class="hub-menu-toggle" aria-label="学习导航" :aria-expanded="showStudyTools" aria-controls="study-tools" @click="showStudyTools = !showStudyTools">
             <Menu aria-hidden="true" /><span>学习导航</span>
           </button>
         </div>
       </div>
     </header>
     <div class="layout">
-      <aside v-if="!stageView" id="gaoxiang-tools" class="hub-sidebar" :class="{ 'is-open': showStudyTools }">
+      <aside v-if="!stageView" id="study-tools" class="hub-sidebar" :class="{ 'is-open': showStudyTools }">
         <nav class="hub-nav" aria-label="中项学习导航">
           <div class="hub-nav-group">
             <button
@@ -555,7 +516,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
               class="hub-nav-item"
               :class="{ 'is-active': !childView && view === 'report' }"
               :aria-current="!childView && view === 'report' ? 'page' : undefined"
-              :disabled="!childView && (busy || loading || showLegacy)"
+              :disabled="!childView && (busy || loading)"
               @click="navigate('report')"
             >
               <span class="hub-nav-icon"><component :is="navIcons.report" aria-hidden="true" /></span>
@@ -571,7 +532,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
               class="hub-nav-item"
               :class="{ 'is-active': !childView && activeSubject === subject.key }"
               :aria-pressed="!childView && activeSubject === subject.key"
-              :disabled="!childView && (busy || loading || showLegacy)"
+              :disabled="!childView && (busy || loading)"
               @click="(childView || view !== subject.key) && navigate(subject.key)"
             >
               <span class="hub-nav-icon"><component :is="subjectIcons[subject.key]" aria-hidden="true" /></span>
@@ -596,7 +557,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
               class="hub-nav-item"
               :class="{ 'is-active': !childView && view === entry.key }"
               :aria-current="!childView && view === entry.key ? 'page' : undefined"
-              :disabled="!childView && (busy || loading || showLegacy)"
+              :disabled="!childView && (busy || loading)"
               @click="navigate(entry.key)"
             >
               <span class="hub-nav-icon"><component :is="navIcons[entry.key]" aria-hidden="true" /></span>
@@ -625,22 +586,12 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
             <p v-if="quickView">答完即保存，下次接着刷。</p>
           </div>
           <div v-if="state && canLookup" class="hub-page-head-actions">
-            <button type="button" class="hub-btn hub-btn--ghost" :disabled="loading || showLegacy" @click="openLookup"><Search aria-hidden="true" /> 查题号</button>
+            <button type="button" class="hub-btn hub-btn--ghost" :disabled="loading" @click="openLookup"><Search aria-hidden="true" /> 查题号</button>
           </div>
         </header>
         <div v-if="error" class="error-panel" role="alert">{{ error }} <button class="btn" :disabled="busy" @click="load">重新加载</button></div>
         <p v-if="notice" class="notice" role="status">{{ notice }}</p>
         <p v-if="loading" class="empty" role="status">正在加载题库与练测记录…</p>
-
-        <section v-else-if="showLegacy" class="study-panel">
-          <h2>接续旧页记录</h2>
-          <p>将旧页的每日进度、领域练习、错题本和历史导入当前登录账号。原浏览器记录会保留。</p>
-          <div class="actions">
-            <button class="btn primary" :disabled="busy" @click="importOld">导入旧页记录</button>
-            <button class="btn" @click="download(legacyRaw, '中项旧页记录备份.json')">下载旧记录备份</button>
-            <button class="btn ghost" :disabled="busy" @click="skipImport">跳过导入，去刷题</button>
-          </div>
-        </section>
 
         <template v-else-if="state">
           <div v-if="session && !quickView" class="study-session-nav study-actions">
@@ -684,7 +635,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
               <div v-for="answer in reviewItems" :key="answer.code" class="study-review-item">
                 <QuizQuestionCard v-if="byCode.get(answer.code)" :question="byCode.get(answer.code)!" :selected="answer.selectedOption" :answer="answer.correctOption" :wrong-times="wrongTimesByCode.get(answer.code) ?? 0" show-code revealed>
                   <template #count><span class="qcount">第 {{ answer.position + 1 }} 题</span></template>
-                  <GaoxiangExplanationEditor v-if="canEditExplanation" :question="byCode.get(answer.code)!" @saved="applyExplanation" />
+                  <ExplanationEditor v-if="canEditExplanation" :question="byCode.get(answer.code)!" @saved="applyExplanation" />
                 </QuizQuestionCard>
                 <p v-else>{{ answer.code }} · 题目当前不可用</p>
               </div>
@@ -743,7 +694,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
                     only-feedback
                     :revealed="true"
                   >
-                    <GaoxiangExplanationEditor v-if="canEditExplanation && item.selectedOption" :key="question.code" :question="question" @saved="applyExplanation" />
+                    <ExplanationEditor v-if="canEditExplanation && item.selectedOption" :key="question.code" :question="question" @saved="applyExplanation" />
                   </QuizQuestionCard>
                 </aside>
               </div>
@@ -769,7 +720,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
                   <template v-if="!quickView" #meta><span class="pill blue">{{ isTest ? '测试 · 交卷后查看解析' : session.title }}</span></template>
                   <template v-if="!quickView" #count><span class="qcount">第 {{ session.cursor + 1 }} / {{ session.items.length }} 题</span></template>
                   <template v-if="!quickView" #progress><div class="progress"><div class="progress-bar" :style="{ width: answered / session.items.length * 100 + '%' }" /></div></template>
-                  <GaoxiangExplanationEditor v-if="canEditExplanation && !isTest && item.selectedOption" :key="question.code" :question="question" @saved="applyExplanation" />
+                  <ExplanationEditor v-if="canEditExplanation && !isTest && item.selectedOption" :key="question.code" :question="question" @saved="applyExplanation" />
                   <div v-if="quickView && item.selectedOption" class="actions quick-actions">
                     <span class="quick-saved" role="status"><Check aria-hidden="true" /> 作答已保存</span>
                   </div>
@@ -811,15 +762,15 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
             <button class="btn primary" :disabled="busy || !state.wrong.length" @click="openWrongRound">开始重练</button>
           </section>
 
-          <GaoxiangTaskHistory v-else-if="view === 'history'" :workspace="state" />
+          <TaskHistory v-else-if="view === 'history'" :workspace="state" />
 
-          <GaoxiangWriting
+          <WritingPractice
             v-else-if="view === 'case' || view === 'essay'"
             :mode="view"
           />
 
           <template v-else>
-            <GaoxiangStudyHome
+            <StudyHome
               :key="view"
               :view="view"
               :workspace="state"
@@ -844,19 +795,12 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
                 <section v-for="wrong in state.wrong" :key="wrong.code" class="study-review-item">
                   <p>答错 {{ wrong.count }} 次<span v-if="wrong.last"> · 最近 {{ wrong.last }}</span></p>
                   <QuizQuestionCard v-if="byCode.get(wrong.code)" :question="byCode.get(wrong.code)!" :selected="wrong.pick" show-code revealed>
-                    <GaoxiangExplanationEditor v-if="canEditExplanation" :question="byCode.get(wrong.code)!" @saved="applyExplanation" />
+                    <ExplanationEditor v-if="canEditExplanation" :question="byCode.get(wrong.code)!" @saved="applyExplanation" />
                   </QuizQuestionCard>
                 </section>
               </template>
             </section>
           </template>
-          <details v-if="!state.hasData && (view === 'report' || quickView)" class="quick-import">
-            <summary>导入旧版记录</summary>
-            <label>
-              <span>选择 JSON 备份文件</span>
-              <input type="file" accept=".json,application/json" :disabled="busy" @change="importFile">
-            </label>
-          </details>
         </template>
       </main>
     </div>
@@ -872,7 +816,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
       </form>
       <p v-if="lookupError" class="error-panel" role="alert">{{ lookupError }}</p>
       <QuizQuestionCard v-if="foundQuestion" :key="foundQuestion.code" :question="foundQuestion" :wrong-times="wrongTimesByCode.get(foundQuestion.code) ?? 0" show-code answer-preview revealed>
-        <GaoxiangExplanationEditor v-if="canEditExplanation" :question="foundQuestion" @saved="applyExplanation" />
+        <ExplanationEditor v-if="canEditExplanation" :question="foundQuestion" @saved="applyExplanation" />
       </QuizQuestionCard>
     </dialog>
 

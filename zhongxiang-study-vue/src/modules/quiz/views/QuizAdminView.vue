@@ -7,7 +7,7 @@ import { BANK_NAME_LIMIT } from '@/modules/quiz/constants/banks'
 import ChoiceBankManager from '@/modules/quiz/components/ChoiceBankManager.vue'
 import VocabularyBankManager from '@/modules/quiz/components/VocabularyBankManager.vue'
 import ThemeToggle from '@/shared/components/ThemeToggle.vue'
-import { GAOXIANG_STUDY_PATH } from '@/modules/quiz/constants/routes'
+import { STUDY_PATH } from '@/modules/quiz/constants/routes'
 import { currentAccount, signOut } from '@/auth'
 import '@/modules/quiz/styles/quizAdmin.css'
 const banks = ref<QuestionBank[]>([])
@@ -71,7 +71,7 @@ onMounted(load)
 <template>
   <main class="quiz-bank-page">
     <nav class="quiz-bank-nav" aria-label="学习项目导航">
-      <RouterLink :to="GAOXIANG_STUDY_PATH">返回学习中心</RouterLink>
+      <RouterLink :to="STUDY_PATH">返回学习中心</RouterLink>
       <span class="quiz-bank-account">{{ currentAccount }}</span>
       <ThemeToggle />
       <ElButton size="small" :loading="leaving" @click="logout">

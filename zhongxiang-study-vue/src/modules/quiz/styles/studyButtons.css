@@ -1,4 +1,4 @@
-.gaoxiang-study .study-button {
+.study-page .study-button {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -18,43 +18,43 @@
   transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
 
-.gaoxiang-study .study-button svg {
+.study-page .study-button svg {
   width: 16px;
   height: 16px;
   flex: none;
 }
 
-.gaoxiang-study .study-button:hover:not(:disabled) {
+.study-page .study-button:hover:not(:disabled) {
   background: var(--blue-soft);
   color: var(--blue);
 }
 
-.gaoxiang-study .study-button--primary {
+.study-page .study-button--primary {
   border-color: transparent;
   background: var(--blue);
   color: #fff;
 }
 
-.gaoxiang-study .study-button--primary:hover:not(:disabled) {
+.study-page .study-button--primary:hover:not(:disabled) {
   background: var(--blue-strong);
   color: #fff;
 }
 
-.gaoxiang-study .study-button:disabled {
+.study-page .study-button:disabled {
   border-color: var(--line);
   background: var(--blue-soft);
   color: var(--muted);
   cursor: not-allowed;
 }
 
-.gaoxiang-study .study-button--quiet {
+.study-page .study-button--quiet {
   padding-inline: 10px;
   border-color: transparent;
   background: transparent;
   color: var(--blue);
 }
 
-.gaoxiang-study .study-tabs {
+.study-page .study-tabs {
   display: inline-flex;
   gap: 4px;
   padding: 4px;
@@ -64,24 +64,24 @@
   background: var(--blue-soft);
 }
 
-.gaoxiang-study .study-tabs .study-button {
+.study-page .study-tabs .study-button {
   border-color: transparent;
   background: transparent;
   color: var(--muted);
 }
 
-.gaoxiang-study .study-tabs .study-button:hover {
+.study-page .study-tabs .study-button:hover {
   color: var(--blue);
 }
 
-.gaoxiang-study .study-tabs .study-button[aria-pressed="true"] {
+.study-page .study-tabs .study-button[aria-pressed="true"] {
   border-color: var(--line);
   background: var(--card);
   color: var(--blue);
   box-shadow: 0 1px 2px rgb(23 36 61 / 10%);
 }
 
-.gaoxiang-study .study-button--filter {
+.study-page .study-button--filter {
   max-width: 100%;
   padding-inline: 10px;
   border-color: transparent;
@@ -91,23 +91,23 @@
   overflow-wrap: anywhere;
 }
 
-.gaoxiang-study .study-button--filter[aria-pressed="true"],
-.gaoxiang-study .study-button--filter:hover {
+.study-page .study-button--filter[aria-pressed="true"],
+.study-page .study-button--filter:hover {
   background: var(--blue-soft);
   color: var(--blue);
 }
 
-.gaoxiang-study .study-button--back {
+.study-page .study-button--back {
   margin-inline-start: -10px;
   color: var(--muted);
 }
 
-.gaoxiang-study .study-button.push {
+.study-page .study-button.push {
   margin-inline-start: auto;
 }
 
 @media (pointer: coarse) {
-  .gaoxiang-study .study-button {
+  .study-page .study-button {
     min-height: 44px;
   }
 }

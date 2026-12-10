@@ -2,8 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { Check, Clock } from '@element-plus/icons-vue'
 import { getCaseHistory, type QuizWorkspace } from '@/api/quiz'
-import { STUDY_PLAN_TARGETS } from '@/modules/quiz/constants/gaoxiang'
-import { taskHistory, type TaskDayRow } from '@/modules/quiz/utils/gaoxiangReport'
+import { STUDY_PLAN_TARGETS } from '@/modules/quiz/constants/study'
+import { taskHistory, type TaskDayRow } from '@/modules/quiz/utils/studyReport'
 
 const props = defineProps<{ workspace: QuizWorkspace }>()
 

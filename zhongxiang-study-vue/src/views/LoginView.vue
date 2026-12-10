@@ -83,21 +83,21 @@ async function submit() {
     <div class="login-theme-toggle"><ThemeToggle /></div>
     <a class="login-skip" href="#login-form">跳到登录表单</a>
     <div class="login-identity">
-      <span class="login-brand-mark" aria-hidden="true">L<span /></span>
+      <span class="login-brand-mark" aria-hidden="true">中<span /></span>
       <span>{{ APP_NAME }}</span>
     </div>
     <div class="login-brand-panel">
       <div class="login-brand-content">
-        <span class="login-brand-label">LIFE OS WORKSPACE</span>
-        <h1>日常有序，<br />持续向前。</h1>
-        <p>让学习、工具与生活，各有其位。</p>
+        <span class="login-brand-label">ZHONGXIANG STUDY</span>
+        <h1>刷题有据，<br />进度可见。</h1>
+        <p>选择题、案例与口诀，都保存在这台电脑上。</p>
         <div class="login-features">
-          <span><ElIcon><Reading /></ElIcon>持续学习</span>
-          <span><ElIcon><Grid /></ElIcon>高效工作</span>
-          <span><ElIcon><Setting /></ElIcon>统一管理</span>
+          <span><ElIcon><Reading /></ElIcon>每日练测</span>
+          <span><ElIcon><Grid /></ElIcon>错题追踪</span>
+          <span><ElIcon><Setting /></ElIcon>本机存储</span>
         </div>
       </div>
-      <span class="login-brand-foot">专注当下，积累每一天。</span>
+      <span class="login-brand-foot">系统集成项目管理工程师 · 第 3 版</span>
     </div>
     <main class="login-form-panel">
       <div class="login-form-container">
@@ -175,10 +175,10 @@ async function submit() {
           <p v-if="mode === 'setup'" class="login-session-note">
             <ElIcon><Lock /></ElIcon>账号只保存在本机，请记牢密码，忘记后无法找回
           </p>
-          <p v-else class="login-session-note"><ElIcon><Lock /></ElIcon>登录后访问你的工作空间</p>
+          <p v-else class="login-session-note"><ElIcon><Lock /></ElIcon>登录后继续学习</p>
         </template>
       </div>
-      <footer class="login-footer">LIFE OS · 中项学习中心</footer>
+      <footer class="login-footer">ZHONGXIANG STUDY · 中项学习中心</footer>
     </main>
   </div>
 </template>

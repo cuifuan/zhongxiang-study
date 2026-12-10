@@ -32,7 +32,7 @@ export function useVocabularyPractice(persistRound = false, defaultDirection: Vo
   const questionNumber = computed(() => position.value + 1)
 
   function storageKey() {
-    return `lifeos.vocabulary.round.v1:${encodeURIComponent(currentAccount.value)}:${direction.value}`
+    return `zhongxiang.vocabulary.round.v1:${encodeURIComponent(currentAccount.value)}:${direction.value}`
   }
   function saveRound() {
     if (!persistRound) {

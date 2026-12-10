@@ -4,7 +4,7 @@ export type ThemeMode = 'light' | 'dark' | 'sepia'
 
 /** 切换顺序：白天 → 黑夜 → 护眼 → 白天。 */
 const THEME_ORDER: ThemeMode[] = ['light', 'dark', 'sepia']
-const THEME_STORAGE_KEY = 'lifeos.ui.theme'
+const THEME_STORAGE_KEY = 'zhongxiang.ui.theme'
 const DEFAULT_THEME: ThemeMode = 'light'
 const theme = ref<ThemeMode>(DEFAULT_THEME)
 const isDark = computed(() => theme.value === 'dark')

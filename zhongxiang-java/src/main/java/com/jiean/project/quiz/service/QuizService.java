@@ -73,8 +73,7 @@ public class QuizService {
     /**
      * 中项第 3 版领域分组。
      *
-     * <p>分类名取自 09-软考中项/错题追踪/question-bank.json 的 level1 字段，与高项第 4 版的
-     * 整合／进度／资源命名不同，不能共用一张表。
+     * <p>分类名与题库的 level1 字段一致，不能与其他教材版本的章节表混用。
      *
      * @author ekko
      */
@@ -115,7 +114,7 @@ public class QuizService {
         return id;
     }
 
-    /** 题库对应的教材版本；高项按第 4 版排前，中项按第 3 版排前。 */
+    /** 题库对应的教材版本；中项题库按第 3 版排序。 */
     private static int textbook(String code) {
         return ZHONGXIANG_BANK_CODE.equals(code) ? 3 : CURRENT_TEXTBOOK;
     }
@@ -218,7 +217,7 @@ public class QuizService {
     }
 
     /**
-     * 按题库代码开始一轮练习；高项与中项共用同一套模式判定。
+     * 按题库代码开始一轮练习。
      *
      * @author ekko
      */

@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-const TOKEN_KEY = 'lifeos.xboot.token'
+const TOKEN_KEY = 'zhongxiang.token'
 let token = ''
 try { token = sessionStorage.getItem(TOKEN_KEY) ?? '' } catch { /* 当前页仍可使用内存会话 */ }
 
@@ -13,7 +13,7 @@ export function saveSession(value: string, username: string) {
   currentAccount.value = username
   try {
     sessionStorage.setItem(TOKEN_KEY, value)
-    sessionStorage.removeItem('lifeos.account')
+    sessionStorage.removeItem('zhongxiang.account')
   } catch { /* 无法持久化时保持当前页内存会话 */ }
 }
 
@@ -22,6 +22,6 @@ export function clearSession() {
   currentAccount.value = ''
   try {
     sessionStorage.removeItem(TOKEN_KEY)
-    sessionStorage.removeItem('lifeos.account')
+    sessionStorage.removeItem('zhongxiang.account')
   } catch { /* 内存状态已经清除 */ }
 }

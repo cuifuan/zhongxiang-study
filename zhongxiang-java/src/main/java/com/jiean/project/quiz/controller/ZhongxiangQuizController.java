@@ -25,7 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * 中项题库练习接口，与高项共用练习逻辑，仅题库代码与领域分组不同。
+ * 中项题库练习接口。
  *
  * <p>路径固定 /api/quiz/zhongxiang，题库代码 ruankao-zhongxiang，教材按第 3 版排序。
  *
