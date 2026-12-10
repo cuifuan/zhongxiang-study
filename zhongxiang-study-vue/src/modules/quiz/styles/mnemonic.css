@@ -1,0 +1,1718 @@
+/* 助记词训练：只作用于 .mnemonic-shell 内部。
+   训练逻辑见 utils/mnemonicHits + composables/useMnemonicTrainer；
+   这里只管三块皮——首页（今天练什么）、训练舞台（一条一屏）、错题本（沿用旧类名）。 */
+
+.mnemonic-shell {
+  --mn-radius: 16px;
+  --mn-line: 1px solid var(--app-border);
+  --mn-shadow: 0 1px 2px rgb(29 33 41 / 4%), 0 18px 44px -34px rgb(29 33 41 / 45%);
+  --mn-track: #e2e8f0;
+  --mn-known: #0f7b45;
+  --mn-known-bg: #eaf8f0;
+  --mn-known-line: #bfe6cf;
+  --mn-fuzzy: #9a6400;
+  --mn-fuzzy-bg: #fff7e6;
+  --mn-fuzzy-line: #f0d9a8;
+  --mn-unknown: #b42318;
+  --mn-unknown-bg: #fff1ef;
+  --mn-unknown-line: #f3c0ba;
+  --mn-soft: var(--el-color-primary-light-9);
+
+  min-height: 100dvh;
+  padding: 16px 20px 22px;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+html.dark .mnemonic-shell {
+  --mn-track: #232c3a;
+  --mn-known: #7fd8a8;
+  --mn-known-bg: #163226;
+  --mn-known-line: #2b5140;
+  --mn-fuzzy: #e8b25a;
+  --mn-fuzzy-bg: #33270f;
+  --mn-fuzzy-line: #5a4419;
+  --mn-unknown: #ff9a8f;
+  --mn-unknown-bg: #341c1a;
+  --mn-unknown-line: #5a2c28;
+  --mn-shadow: 0 1px 2px rgb(0 0 0 / 24%), 0 18px 44px -34px rgb(0 0 0 / 70%);
+}
+
+/* 护眼主题：暖纸底，状态色同步降饱和。 */
+html[data-theme='sepia'] .mnemonic-shell {
+  --mn-track: #e5dcc6;
+  --mn-known: #2f7d4f;
+  --mn-known-bg: #e3edda;
+  --mn-known-line: #bcd6c1;
+  --mn-fuzzy: #7a5a1c;
+  --mn-fuzzy-bg: #f3e6c8;
+  --mn-fuzzy-line: #dcbf8b;
+  --mn-unknown: #8f2c24;
+  --mn-unknown-bg: #f3ded5;
+  --mn-unknown-line: #dfb7ab;
+  --mn-soft: #edeada;
+  --mn-shadow: 0 1px 2px rgb(59 53 39 / 5%), 0 18px 44px -34px rgb(59 53 39 / 40%);
+}
+
+/* ---------- 通用 ---------- */
+
+.mnemonic-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mn-note {
+  margin: 8px 0 0;
+  color: var(--app-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.mn-error {
+  max-width: 880px;
+  margin: 0 auto 12px;
+  padding: 10px 14px;
+  border: 1px solid #ffb4a9;
+  border-radius: 10px;
+  background: var(--mn-unknown-bg);
+  color: var(--mn-unknown);
+  font-size: 13px;
+}
+
+.mn-eyebrow {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.mn-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--app-border);
+  border-radius: 11px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+
+/* .quiz-page button{font:inherit} 的权重压过 .mn-btn，会把 600 字重一起抹平，这里补回来。 */
+.mnemonic-shell .mn-btn {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mn-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.mn-btn:hover:not(:disabled) {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--mn-soft);
+  color: var(--app-primary);
+}
+
+.mn-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.mn-btn:focus-visible {
+  outline: 2px solid var(--el-color-primary-light-5);
+  outline-offset: 2px;
+}
+
+.mn-btn.is-primary {
+  border-color: transparent;
+  background: var(--app-primary);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 8px 18px -14px var(--app-primary);
+}
+
+.mn-btn.is-primary:hover:not(:disabled) {
+  background: var(--el-color-primary-dark-2);
+  color: #fff;
+}
+
+/* 次级动作也给个边框：光秃秃的文字按钮看起来像坏掉了。 */
+.mn-btn.is-quiet {
+  border-color: var(--app-border);
+  background: transparent;
+  color: var(--app-secondary);
+  font-weight: 500;
+}
+
+.mn-btn.is-quiet:hover:not(:disabled) {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--mn-soft);
+  color: var(--app-primary);
+}
+
+.mn-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* 深色主题的主色是浅蓝，白字压上去看不清，反过来用深字。 */
+html.dark .mn-btn.is-primary {
+  color: #0d1117;
+}
+
+html.dark .mn-btn.is-primary:hover:not(:disabled) {
+  background: var(--el-color-primary-dark-2);
+  color: #0d1117;
+}
+
+html.dark .mn-mini.is-primary {
+  color: #0d1117;
+}
+
+.mn-link {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--app-muted);
+  font-size: 12.5px;
+}
+
+.mn-link:hover:not(:disabled) {
+  color: var(--app-primary);
+}
+
+.mn-link:disabled {
+  color: var(--app-border);
+  cursor: not-allowed;
+}
+
+.mn-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--mn-soft);
+  color: var(--app-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mn-tag.is-soft {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  color: var(--app-secondary);
+  font-weight: 500;
+}
+
+/* ---------- 首页 ---------- */
+
+.mn-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 296px;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.mn-today {
+  grid-column: 1 / -1;
+  padding: 22px 26px 20px;
+  border: var(--mn-line);
+  border-radius: var(--mn-radius);
+  background: var(--app-surface);
+  box-shadow: var(--mn-shadow);
+}
+
+.mn-today-title {
+  margin: 10px 0 0;
+  color: var(--app-text);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.mn-today-sub {
+  margin: 6px 0 0;
+  color: var(--app-secondary);
+  font-size: 13px;
+}
+
+.mn-today-meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0 0;
+}
+
+/* 10 条就 10 格，比一条永远空着的长进度条诚实。 */
+.mn-ticks {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.mn-ticks i {
+  flex: 1;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--mn-track);
+  transition: background 0.2s ease;
+}
+
+.mn-ticks i.is-on {
+  background: var(--app-primary);
+}
+
+.mn-today-count {
+  flex: none;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mn-today-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.mn-today-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--app-secondary);
+  font-size: 13px;
+}
+
+.mn-today-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mn-today-link:hover:not(:disabled) {
+  color: var(--app-primary);
+}
+
+.mn-btn.is-lg {
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-size: 14.5px;
+}
+
+/* 三步流程做成轻量标签，别用一段长说明。 */
+.mn-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 20px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--el-border-color-lighter);
+  list-style: none;
+}
+
+.mn-steps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.mn-steps li span {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mn-soft);
+  color: var(--app-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.mn-rail {
+  display: grid;
+  grid-column: 2;
+  align-content: start;
+  gap: 10px;
+}
+
+.mn-rail-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border: var(--mn-line);
+  border-radius: 14px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.mn-rail-card > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--app-primary);
+}
+
+.mn-rail-card > svg:last-child {
+  width: 14px;
+  height: 14px;
+  color: var(--app-muted);
+}
+
+.mn-rail-card:hover:not(:disabled):not(.is-static) {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--mn-soft);
+}
+
+.mn-rail-card.is-static {
+  cursor: default;
+}
+
+/* 重置是次要动作，但整张卡别灰到像禁用。 */
+.mn-rail-card.is-muted > svg {
+  color: var(--app-muted);
+}
+
+.mn-rail-card.is-muted .mn-rail-main strong {
+  color: var(--app-secondary);
+  font-weight: 600;
+}
+
+.mn-rail-card.is-muted .mn-rail-main small {
+  color: var(--app-muted);
+}
+
+.mn-rail-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.mn-rail-main strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.mn-rail-main small {
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+/* 清单独立成卡，和右栏并排；主卡通栏后，这里宽度够放两列。 */
+.mn-plan {
+  grid-column: 1;
+  padding: 16px 20px 14px;
+  border: var(--mn-line);
+  border-radius: var(--mn-radius);
+  background: var(--app-surface);
+  box-shadow: var(--mn-shadow);
+}
+
+.mn-plan-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.mn-plan-head p {
+  margin: 3px 0 0;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.mn-plan-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mn-plan-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  border-top: 1px solid var(--el-border-color-lighter);
+  font-size: 13px;
+}
+
+.mn-plan-num {
+  flex: none;
+  width: 22px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mn-plan-key {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mn-plan-reason {
+  flex: none;
+  min-width: 52px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--mn-soft);
+  color: var(--app-primary);
+  font-size: 11px;
+  text-align: center;
+}
+
+.mn-plan-reason.is-quiet {
+  background: transparent;
+}
+
+.mn-plan-state {
+  flex: none;
+  min-width: 46px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--mn-track);
+  font-size: 11px;
+  text-align: center;
+}
+
+.mn-plan-state.is-empty {
+  background: transparent;
+  color: var(--app-muted);
+}
+
+.mn-plan-state[data-state='known'] { background: var(--mn-known-bg); color: var(--mn-known); }
+.mn-plan-state[data-state='fuzzy'] { background: var(--mn-fuzzy-bg); color: var(--mn-fuzzy); }
+.mn-plan-state[data-state='unknown'] { background: var(--mn-unknown-bg); color: var(--mn-unknown); }
+
+.mn-plan-list li.is-done .mn-plan-key {
+  color: var(--app-muted);
+}
+
+.mn-free-wrap {
+  grid-column: 1 / -1;
+}
+
+/* ---------- 自选练习 ---------- */
+
+.mn-free {
+  display: grid;
+  gap: 18px;
+  padding: 20px 24px 22px;
+  border: var(--mn-line);
+  border-radius: var(--mn-radius);
+  background: var(--app-surface);
+}
+
+.mn-free-hint {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.mn-free-block h3 {
+  margin: 0 0 10px;
+  color: var(--app-secondary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.mn-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.mn-group {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-secondary);
+  font-size: 12px;
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.mn-group:hover:not(:disabled) {
+  border-color: var(--el-color-primary-light-5);
+}
+
+.mn-group.active {
+  border-color: var(--app-primary);
+  background: var(--mn-soft);
+}
+
+.mn-group-badge {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--mn-track);
+  color: var(--app-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mn-group.active .mn-group-badge {
+  background: var(--app-primary);
+  color: #fff;
+}
+
+.mn-group-range {
+  font-variant-numeric: tabular-nums;
+}
+
+.mn-group-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--mn-track);
+  overflow: hidden;
+}
+
+.mn-group-bar i {
+  display: block;
+  height: 100%;
+  background: var(--app-primary);
+}
+
+.mn-group-value {
+  color: var(--app-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.mn-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.mn-mode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--app-border);
+  border-radius: 11px;
+  background: var(--app-surface);
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.mn-mode:hover:not(:disabled) {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--mn-soft);
+}
+
+.mn-mode-icon {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--mn-soft);
+  color: var(--app-primary);
+}
+
+.mn-mode-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.mn-mode-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.mn-mode-text strong {
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mn-mode-text span {
+  color: var(--app-muted);
+  font-size: 11.5px;
+}
+
+.mn-mode-arrow {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--app-muted);
+}
+
+/* ---------- 训练舞台 ---------- */
+
+.mnemonic-shell.is-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: calc(100dvh - 155px);
+  min-height: 520px;
+  padding: 10px 20px 12px;
+  overflow: hidden;
+}
+
+.mn-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 980px;
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.mn-stage-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.mn-counter {
+  margin-left: auto;
+  color: var(--app-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mn-track {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.mn-track i {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--mn-track);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mn-track i.is-passed {
+  background: var(--el-color-primary-light-7);
+}
+
+.mn-track i.is-known { background: var(--mn-known); }
+.mn-track i.is-fuzzy { background: var(--mn-fuzzy); }
+.mn-track i.is-unknown { background: var(--mn-unknown); }
+
+.mn-track i.is-current {
+  background: var(--app-primary);
+  transform: scaleY(1.9);
+}
+
+/* 卡片按内容定高，在进度条与底部工具条之间居中——上下留白对等，才像闪卡而不像半截页面。 */
+.mn-stage-card {
+  flex: 0 1 auto;
+  max-height: 100%;
+  min-height: 0;
+  margin-block: auto;
+  overflow: hidden;
+}
+
+.mn-stage-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+
+.mn-stage-foot .mn-note {
+  margin: 0;
+  text-align: left;
+}
+
+/* 「上一条」是个动作，别做成一行快看不见的灰字。 */
+.mn-stage-foot .mn-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  color: var(--app-secondary);
+  font-size: 12.5px;
+}
+
+.mn-stage-foot .mn-link:hover:not(:disabled) {
+  border-color: var(--el-color-primary-light-5);
+  color: var(--app-primary);
+}
+
+/* ---------- 卡片 ---------- */
+
+.mn-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 0;
+  border: var(--mn-line);
+  border-radius: var(--mn-radius);
+  background: var(--app-surface);
+  box-shadow: var(--mn-shadow);
+  overflow: hidden;
+}
+
+/* 中间这层自己滚：条目短时卡片就贴内容收紧，条目长时封顶内滚，页脚始终在卡里。 */
+.mn-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+.mn-card-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.mn-seq {
+  color: var(--app-secondary);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.mn-cat {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--mn-track);
+}
+
+.mn-weight {
+  font-variant-numeric: tabular-nums;
+}
+
+.mn-state {
+  margin-left: auto;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--mn-track);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mn-state[data-state='known'] { background: var(--mn-known-bg); color: var(--mn-known); }
+.mn-state[data-state='fuzzy'] { background: var(--mn-fuzzy-bg); color: var(--mn-fuzzy); }
+.mn-state[data-state='unknown'] { background: var(--mn-unknown-bg); color: var(--mn-unknown); }
+
+/* 默写区吃掉卡片剩余高度，写得下就不用滚。 */
+.mn-recall {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mn-cue,
+.mn-check {
+  flex: 0 0 auto;
+}
+
+.mn-kicker {
+  margin: 0 0 6px;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.mn-key {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 26px;
+  font-weight: 720;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.mn-chant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 16px 0 0;
+}
+
+.mn-chant-char {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--mn-known-line);
+  border-radius: 10px;
+  background: var(--mn-known-bg);
+  color: var(--mn-known);
+  font-size: 19px;
+  font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.mn-chant-char.is-on {
+  background: var(--mn-known);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.mn-chant.is-small .mn-chant-char {
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+  border-radius: 7px;
+}
+
+.mn-chant-hint {
+  margin: 8px 0 0;
+  color: var(--mn-muted, var(--app-muted));
+  font-size: 12px;
+}
+
+.mn-points {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mn-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 9px 8px;
+  border-radius: 9px;
+  font-size: 15px;
+  transition: background 0.15s ease;
+}
+
+.mn-points li.is-on {
+  background: var(--mn-known-bg);
+}
+
+.mn-point-char {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--mn-known-bg);
+  color: var(--mn-known);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mn-points li.is-on .mn-point-char {
+  background: var(--mn-known);
+  color: #fff;
+}
+
+.mn-point-num {
+  flex: none;
+  min-width: 16px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+}
+
+.mn-point-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mn-terms {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mn-terms li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  font-size: 14px;
+}
+
+.mn-terms li:last-child {
+  border-bottom: 0;
+}
+
+.mn-terms.is-compact li {
+  padding: 3px 0;
+  color: var(--app-secondary);
+  font-size: 13px;
+}
+
+.mn-term-num {
+  flex: none;
+  min-width: 16px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 默写 ---------- */
+
+.mn-chant-lock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.mn-eye {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border: 1px dashed var(--app-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.mn-eye svg {
+  width: 13px;
+  height: 13px;
+}
+
+.mn-eye:hover {
+  border-color: var(--el-color-primary-light-5);
+  color: var(--app-primary);
+}
+
+.mn-chant-lock .mn-chant {
+  margin: 0;
+}
+
+.mn-write {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+/* 默写区吃掉卡片剩余高度，写得下就不用滚。 */
+.mn-recall .mn-write {
+  flex: 1;
+  min-height: 140px;
+}
+
+.mn-write:focus {
+  border-color: var(--app-primary);
+  background: var(--app-surface);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--mn-soft);
+}
+
+.mn-write.is-small {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.mn-hint-line {
+  margin: 8px 0 0;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+/* ---------- 核对 ---------- */
+
+.mn-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 11px;
+  background: var(--app-bg);
+  font-size: 13px;
+}
+
+.mn-verdict-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 只给判定上色，不要整条横幅染成粉的——那是警告条的写法，不是核对条。 */
+.mn-verdict-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: var(--app-surface);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mn-verdict-tag svg {
+  width: 13px;
+  height: 13px;
+}
+
+.mn-verdict[data-state='known'] .mn-verdict-tag {
+  background: var(--mn-known-bg);
+  color: var(--mn-known);
+}
+
+.mn-verdict[data-state='fuzzy'] .mn-verdict-tag {
+  background: var(--mn-fuzzy-bg);
+  color: var(--mn-fuzzy);
+}
+
+.mn-verdict[data-state='unknown'] .mn-verdict-tag {
+  background: var(--mn-unknown-bg);
+  color: var(--mn-unknown);
+}
+
+.mn-verdict[data-state='known'] .mn-verdict-score { color: var(--mn-known); }
+.mn-verdict[data-state='fuzzy'] .mn-verdict-score { color: var(--mn-fuzzy); }
+.mn-verdict[data-state='unknown'] .mn-verdict-score { color: var(--mn-unknown); }
+
+.mn-verdict-hint {
+  margin-left: auto;
+  color: var(--app-muted);
+  font-size: 11.5px;
+}
+
+.mn-compare {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  min-height: 0;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.mn-compare-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mn-col-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.mn-mine {
+  flex: 1;
+  min-height: 120px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--app-bg);
+  font-size: 13px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 没写的时候别留一块塌在顶上的灰砖，撑满并居中提示。 */
+.mn-mine.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--app-border);
+  background: transparent;
+  color: var(--app-muted);
+  font-style: italic;
+}
+
+.mn-hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mn-hits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--app-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mn-hits li:hover {
+  border-color: var(--app-border);
+  background: var(--app-bg);
+}
+
+.mn-hits li.is-hit {
+  background: var(--mn-known-bg);
+  color: var(--mn-known);
+}
+
+.mn-hit-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 4px;
+  color: var(--app-muted);
+}
+
+.mn-hits li.is-hit .mn-hit-icon {
+  color: var(--mn-known);
+}
+
+.mn-hits li .mn-point-num {
+  line-height: 1.65;
+}
+
+.mn-pitfall {
+  margin: 14px 0 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--mn-fuzzy-line);
+  border-radius: 0 8px 8px 0;
+  background: var(--mn-fuzzy-bg);
+  color: var(--mn-fuzzy);
+  font-size: 12.5px;
+}
+
+.mn-chant-foot {
+  margin: 10px 0 0;
+  color: var(--app-muted);
+  font-size: 12.5px;
+}
+
+.mn-edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--app-primary);
+  font-size: 11.5px;
+}
+
+.mn-edit-link svg {
+  width: 12px;
+  height: 12px;
+}
+
+.mn-edit-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mn-mini {
+  padding: 5px 13px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background: var(--app-surface);
+  color: var(--app-secondary);
+  font-size: 12px;
+}
+
+.mn-mini.is-primary {
+  border-color: transparent;
+  background: var(--app-primary);
+  color: #fff;
+}
+
+.mn-edit-error {
+  margin: 6px 0 0;
+  color: var(--mn-unknown);
+  font-size: 12px;
+}
+
+.mn-card-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--el-border-color-lighter);
+  background: var(--app-surface);
+}
+
+/* ---------- 结果 ---------- */
+
+.mn-result {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 28px 24px;
+  border: var(--mn-line);
+  border-radius: var(--mn-radius);
+  background: var(--app-surface);
+  box-shadow: var(--mn-shadow);
+}
+
+.mn-result h2 {
+  margin: 6px 0 0;
+  font-size: 26px;
+  font-weight: 720;
+}
+
+.mn-result-sub {
+  margin: 8px 0 0;
+  color: var(--app-secondary);
+  font-size: 13px;
+}
+
+.mn-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.mn-result-item {
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-bg);
+  text-align: center;
+}
+
+.mn-result-item strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.mn-result-item span {
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.mn-result-item.is-known strong { color: var(--mn-known); }
+.mn-result-item.is-fuzzy strong { color: var(--mn-fuzzy); }
+.mn-result-item.is-unknown strong { color: var(--mn-unknown); }
+
+.mn-weak {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--app-border);
+}
+
+.mn-weak h3 {
+  margin: 0 0 8px;
+  color: var(--app-secondary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.mn-weak ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mn-weak li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  font-size: 13px;
+}
+
+.mn-weak li:last-child {
+  border-bottom: 0;
+}
+
+.mn-weak-score {
+  color: var(--mn-unknown);
+  font-variant-numeric: tabular-nums;
+}
+
+.mn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ---------- 错题本（沿用旧类名，样式跟着新配色走） ---------- */
+
+.mnemonic-panel {
+  max-width: 920px;
+  margin: 0 auto 14px;
+  padding: 22px 24px 20px;
+  border: var(--mn-line);
+  border-radius: var(--mn-radius);
+  background: var(--app-surface);
+  box-shadow: var(--mn-shadow);
+}
+
+.mnemonic-wrongbook-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.mnemonic-wrongbook-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.mnemonic-wrongbook-count {
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--mn-track);
+  color: var(--app-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+}
+
+.mnemonic-wrongbook-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.mnemonic-note {
+  margin: 6px 0 0;
+  color: var(--app-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.mnemonic-chip {
+  padding: 6px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background: var(--app-surface);
+  color: var(--app-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.mnemonic-chip:hover:not(:disabled) {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--mn-soft);
+  color: var(--app-primary);
+}
+
+.mnemonic-chip.is-primary {
+  border-color: transparent;
+  background: var(--app-primary);
+  color: #fff;
+}
+
+.mnemonic-chip.is-primary:hover:not(:disabled) {
+  background: var(--el-color-primary-dark-2);
+  color: #fff;
+}
+
+.mnemonic-wrong-columns {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 88px 56px 64px 84px;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 0 10px 8px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.mnemonic-wrong-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mnemonic-wrong-list li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 88px 56px 64px 84px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  font-size: 13px;
+  transition: background 0.15s ease;
+}
+
+.mnemonic-wrong-list li:last-child {
+  border-bottom: 0;
+}
+
+.mnemonic-wrong-list li:hover {
+  border-radius: 8px;
+  background: var(--app-bg);
+}
+
+.mnemonic-wrong-seq {
+  color: var(--app-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mnemonic-wrong-keyword {
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mnemonic-wrong-category,
+.mnemonic-wrong-next {
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.mnemonic-wrong-status {
+  justify-self: start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--mn-track);
+  color: var(--app-secondary);
+  font-size: 11px;
+}
+
+.mnemonic-wrong-status[data-status='fuzzy'] {
+  background: var(--mn-fuzzy-bg);
+  color: var(--mn-fuzzy);
+}
+
+.mnemonic-wrong-status[data-status='unknown'] {
+  background: var(--mn-unknown-bg);
+  color: var(--mn-unknown);
+}
+
+.mnemonic-wrong-count {
+  color: var(--mn-unknown);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 嵌进学习中心布局 ---------- */
+
+.study-mnemonic-main .mnemonic-shell {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+/* 全局 .layout 的 min-height 按 56px 顶栏算，实际顶栏 65px，会多出 3px 滚动条；
+   助记词页按内容高度收，首页一屏能放下就不出现滚动。 */
+.quiz-page .layout:has(.mnemonic-shell) {
+  min-height: 0;
+}
+
+/* 训练时把主区的上下留白收掉、按视口定高，一屏一条，页面不滚。 */
+.study-mnemonic-main:has(.mnemonic-shell.is-stage) {
+  display: flex;
+  height: calc(100dvh - 65px);
+  padding: 12px 20px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.quiz-page .layout:has(.mnemonic-shell.is-stage) {
+  flex: 0 0 auto;
+  height: calc(100dvh - 65px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 侧栏比视口高一点点就会把整页顶出滚动条；训练时让它自己滚。 */
+.quiz-page .layout:has(.mnemonic-shell.is-stage) .hub-sidebar {
+  align-self: stretch;
+  height: auto;
+  max-height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.study-mnemonic-main .mnemonic-shell.is-stage {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+/* ---------- 小屏 ---------- */
+
+@media (max-width: 1080px) {
+  .mn-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mn-rail {
+    grid-column: 1;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .mn-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mnemonic-shell.is-stage {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .mn-stage-card {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 640px) {
+  .mnemonic-shell {
+    padding: 12px;
+  }
+
+  .mn-today {
+    padding: 20px 18px 18px;
+  }
+
+  .mn-today-title {
+    font-size: 20px;
+  }
+
+  .mn-today-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mn-today-actions .mn-btn.is-lg {
+    width: 100%;
+  }
+
+  .mn-today-link {
+    justify-content: center;
+  }
+
+  /* 390px 下两列会把考点名挤成 0 宽，退回单列并让出「为什么排这条」的胶囊。 */
+  .mn-plan-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mn-plan-reason {
+    display: none;
+  }
+
+  .mn-card {
+    padding: 16px 16px 0;
+  }
+
+  .mn-key {
+    font-size: 20px;
+  }
+
+  .mn-chant-char {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .mn-result {
+    padding: 22px 18px 20px;
+  }
+
+  .mnemonic-wrong-columns {
+    display: none;
+  }
+
+  .mnemonic-wrong-list li {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .mnemonic-wrong-category,
+  .mnemonic-wrong-next {
+    display: none;
+  }
+}
+
+/* ---------- 小号控件统一 ---------- */
+/* 眼、小胶囊、行内链接原本 30/32/34 三种高度混着，统一成 32、字重 500。 */
+.mnemonic-shell .mn-mini,
+.mnemonic-shell .mn-eye,
+.mnemonic-shell .mnemonic-chip,
+.mnemonic-shell .mn-link {
+  min-height: 32px;
+  font-weight: 500;
+}

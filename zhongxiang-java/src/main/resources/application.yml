@@ -1,0 +1,72 @@
+server:
+  # 单机版只监听回环地址；端口由启动脚本探测后通过 ZX_PORT 传入
+  address: 127.0.0.1
+  port: ${ZX_PORT:8080}
+  servlet:
+    context-path: /manage
+
+spring:
+  application:
+    name: zhongxiang-study
+  datasource:
+    # 实际连接由 DataSourceConfig 组装：personal-data.db 为主库，question-bank.db 以 ATTACH 方式挂载。
+    # 这里只保留连接池通用参数，URL 不再写死。
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+  mvc:
+    format:
+      date: yyyy-MM-dd
+      time: HH:mm:ss
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  jackson:
+    time-zone: GMT+8
+  main:
+    allow-circular-references: true
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath:mapper/**/*.xml
+
+logging:
+  level:
+    root: info
+    com.jiean.project.*.mapper: debug
+
+# 登录令牌：名称与前端约定的 authtoken 保持一致
+sa-token:
+  token-name: authtoken
+  timeout: 2592000
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  is-read-cookie: false
+  is-read-body: false
+  token-style: uuid
+  is-log: true
+  # 本地安装时由启动脚本写入随机值；此处仅为开发默认值
+  jwt-secret-key: ${ZX_JWT_SECRET:local-dev-only-change-before-release}
+
+app:
+  # 由 Maven 资源过滤写入；启动脚本与更新脚本用它比对版本
+  program-version: @project.version@
+  # 用户数据目录：macOS 默认 ~/Library/Application Support/ZhongxiangStudy
+  # 可用环境变量 ZX_DATA_DIR 覆盖；题库与个人数据都落在这里，不写进代码仓库。
+  data-dir: ${ZX_DATA_DIR:}
+  security:
+    password-salt: ${ZX_PASSWORD_SALT:zhongxiang-study-salt-v1}
+  storage:
+    # 为空时使用 <data-dir>/files
+    root: ""
+
+# AI 复测接口：只允许本机回环调用，不走登录态
+agent:
+  review:
+    token: ${ZX_AGENT_TOKEN:}
+    user-id: ${ZX_AGENT_USER:local-user}

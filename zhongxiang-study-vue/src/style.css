@@ -1,0 +1,12 @@
+@import '@/shared/styles/theme.css';
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--app-bg); color: var(--app-text); font: 14px/1.6 var(--el-font-family); -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: var(--app-primary); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 3px; }
+#app { min-height: 100dvh; }
+svg { vertical-align: middle; }

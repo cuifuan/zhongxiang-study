@@ -1,0 +1,326 @@
+.gaoxiang-study .study-vocabulary-main {
+  padding-inline: clamp(14px, 3vw, 32px);
+}
+
+.vocabulary-page {
+  container-type: inline-size;
+  max-width: 1160px;
+  margin-inline: auto;
+  color: var(--app-text);
+}
+
+.vocabulary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+
+.vocabulary-header h1 {
+  margin: 0;
+  font-size: clamp(25px, 4cqi, 36px);
+  line-height: 1.25;
+}
+
+.vocabulary-header p {
+  margin: 8px 0 0;
+  color: var(--app-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.vocabulary-study-link {
+  color: var(--app-primary);
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+
+.vocabulary-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 27%);
+  grid-template-areas: "practice controls";
+  align-items: start;
+  gap: 18px;
+}
+
+.vocabulary-card {
+  min-width: 0;
+  padding: clamp(14px, 3cqi, 28px);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+}
+
+.vocabulary-practice {
+  grid-area: practice;
+  border-top: 3px solid var(--app-primary);
+}
+
+.vocabulary-practice-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--app-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vocabulary-practice-header > span:first-child {
+  color: var(--app-primary);
+  font-weight: 650;
+}
+
+.vocabulary-progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 12px;
+  accent-color: var(--app-primary);
+}
+
+.vocabulary-prompt-label {
+  margin: 24px 0 6px;
+  color: var(--app-secondary);
+  font-size: 13px;
+}
+
+.vocabulary-prompt {
+  margin: 0 0 22px;
+  font-size: clamp(22px, 4.2cqi, 40px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.vocabulary-prompt:lang(en) {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 500;
+}
+
+.vocabulary-options {
+  display: grid;
+  gap: 8px;
+}
+
+.vocabulary-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.vocabulary-option:not(:disabled),
+.vocabulary-directions button:not(:disabled) {
+  cursor: pointer;
+}
+
+.vocabulary-option-key {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--app-bg);
+  color: var(--app-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.vocabulary-option:hover:not(:disabled),
+.vocabulary-option.selected {
+  border-color: var(--app-primary);
+  background: var(--el-color-primary-light-9);
+}
+
+.vocabulary-option.correct {
+  border-color: var(--el-color-success);
+  background: var(--el-color-success-light-9);
+}
+
+.vocabulary-option.incorrect {
+  border-color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
+}
+
+.vocabulary-option-mark {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.vocabulary-option.correct .vocabulary-option-mark {
+  color: var(--el-color-success-dark-2);
+  background: var(--el-color-success-light-8);
+}
+
+.vocabulary-option.incorrect .vocabulary-option-mark {
+  color: var(--el-color-danger-dark-2);
+  background: var(--el-color-danger-light-8);
+}
+
+.vocabulary-option:focus-visible,
+.vocabulary-directions button:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
+.vocabulary-actions {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.vocabulary-actions .el-button {
+  min-height: 40px;
+  margin-left: 0;
+}
+
+.vocabulary-advance-arrow {
+  margin-left: 6px;
+}
+
+.vocabulary-feedback {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--el-color-success);
+  border-radius: 4px;
+  background: var(--el-color-success-light-9);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.vocabulary-feedback.incorrect {
+  border-color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
+}
+
+.vocabulary-feedback p {
+  margin: 6px 0 0;
+}
+
+.vocabulary-review-time,
+.vocabulary-state p {
+  color: var(--app-secondary);
+  font-size: 13px;
+}
+
+.vocabulary-error {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--el-color-danger-light-9);
+  overflow-wrap: anywhere;
+}
+
+.vocabulary-state {
+  padding-block: clamp(20px, 5cqi, 54px);
+}
+
+.vocabulary-state h2 {
+  margin: 0 0 12px;
+  font-size: clamp(20px, 3.4cqi, 30px);
+}
+
+.vocabulary-controls {
+  grid-area: controls;
+  padding: 16px;
+}
+
+.vocabulary-controls h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.vocabulary-directions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--app-bg);
+}
+
+.vocabulary-directions button {
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--app-secondary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.vocabulary-directions button[aria-pressed="true"] {
+  border-color: var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-primary);
+  font-weight: 650;
+}
+
+.vocabulary-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 8px;
+}
+
+.vocabulary-stats > div {
+  padding-top: 8px;
+  border-top: 1px solid var(--app-border);
+}
+
+.vocabulary-stats dt {
+  color: var(--app-secondary);
+  font-size: 12px;
+}
+
+.vocabulary-stats dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.vocabulary-stats small {
+  color: var(--app-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.vocabulary-refresh.el-button {
+  padding-inline: 0;
+}
+
+@container (max-width: 650px) {
+  .vocabulary-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "controls" "practice";
+    gap: 12px;
+  }
+
+  .vocabulary-stats {
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+    gap: 6px 10px;
+  }
+
+  .vocabulary-stats dd {
+    font-size: 18px;
+  }
+}

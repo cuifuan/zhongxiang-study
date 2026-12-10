@@ -1,0 +1,113 @@
+.gaoxiang-study .study-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.gaoxiang-study .study-button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.gaoxiang-study .study-button:hover:not(:disabled) {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.gaoxiang-study .study-button--primary {
+  border-color: transparent;
+  background: var(--blue);
+  color: #fff;
+}
+
+.gaoxiang-study .study-button--primary:hover:not(:disabled) {
+  background: var(--blue-strong);
+  color: #fff;
+}
+
+.gaoxiang-study .study-button:disabled {
+  border-color: var(--line);
+  background: var(--blue-soft);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.gaoxiang-study .study-button--quiet {
+  padding-inline: 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--blue);
+}
+
+.gaoxiang-study .study-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--blue-soft);
+}
+
+.gaoxiang-study .study-tabs .study-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.gaoxiang-study .study-tabs .study-button:hover {
+  color: var(--blue);
+}
+
+.gaoxiang-study .study-tabs .study-button[aria-pressed="true"] {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--blue);
+  box-shadow: 0 1px 2px rgb(23 36 61 / 10%);
+}
+
+.gaoxiang-study .study-button--filter {
+  max-width: 100%;
+  padding-inline: 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.gaoxiang-study .study-button--filter[aria-pressed="true"],
+.gaoxiang-study .study-button--filter:hover {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.gaoxiang-study .study-button--back {
+  margin-inline-start: -10px;
+  color: var(--muted);
+}
+
+.gaoxiang-study .study-button.push {
+  margin-inline-start: auto;
+}
+
+@media (pointer: coarse) {
+  .gaoxiang-study .study-button {
+    min-height: 44px;
+  }
+}

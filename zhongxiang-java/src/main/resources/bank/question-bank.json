@@ -1,0 +1,24 @@
+{
+  "bankVersion": "2026.12.1",
+  "bankSchemaVersion": 1,
+  "sha256": "caad915710189970511a813eac0ab24761b107880d9547aace0130eca965403f",
+  "sizeBytes": 782336,
+  "builtAt": "2026-12-10T06:57:14Z",
+  "counts": {
+    "questions": 528,
+    "questions_active": 489,
+    "options": 2112,
+    "words": 155,
+    "mnemonics": 100,
+    "case_papers": 2,
+    "case_sections": 10,
+    "case_questions": 36,
+    "figures": 1,
+    "figures_shipped": 1
+  },
+  "changeList": [
+    "首个开源版本：中项选择题 528 条（489 条启用、39 条下架保留）",
+    "英语词汇 155 条，合并原「单词题库」与「高项单词题库」",
+    "速记 100 条、案例 2 卷 10 节 36 题"
+  ]
+}

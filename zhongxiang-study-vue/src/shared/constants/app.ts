@@ -1,0 +1,1 @@
+export const APP_NAME = '中项学习中心'

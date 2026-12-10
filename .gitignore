@@ -1,0 +1,31 @@
+# ---- 运行时数据（不入库）----
+runtime/
+backups/
+releases/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- Java / Node 构建产物（子项目内另有 .gitignore，此处兜底）----
+target/
+dist/
+node_modules/
+
+# ---- 本地环境与密钥 ----
+.env
+.env.local
+*.pem
+*.key
+
+# ---- IDE / 系统 ----
+.idea/
+.vscode/
+*.iml
+.DS_Store

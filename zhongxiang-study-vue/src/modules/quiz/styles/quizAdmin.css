@@ -1,0 +1,27 @@
+.quiz-bank-page { max-width: 1600px; margin: 0 auto; padding: 28px; color: var(--app-text); }
+.quiz-bank-nav { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; font-size: 13px; }
+.quiz-bank-nav a { color: var(--app-primary); text-decoration: none; }
+.quiz-bank-nav a:hover { text-decoration: underline; }
+.quiz-bank-account { margin-left: auto; color: var(--app-secondary); }
+.quiz-bank-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+.quiz-bank-header h1 { margin: 0 0 8px; font-size: 23px; font-weight: 600; }
+.quiz-bank-header p, .quiz-bank-caption { margin: 0 0 16px; font-size: 13px; color: var(--app-secondary); line-height: 1.7; }
+.quiz-bank-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 18px; }
+.quiz-bank-toolbar .el-input { width: 320px; max-width: 100%; }
+.quiz-bank-toolbar .el-select { width: 170px; }
+.quiz-bank-table { width: 100%; margin-top: 14px; border: 1px solid var(--app-border); border-radius: 8px; }
+.quiz-bank-detail { padding: 20px 28px; max-width: 1000px; line-height: 1.8; }
+.quiz-bank-stem { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; }
+.quiz-bank-stem table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 8px 0; }
+.quiz-bank-stem :is(td, th) { border: 1px solid var(--app-border); padding: 6px 10px; white-space: normal; text-align: left; }
+.quiz-bank-stem :is(td, th)[align='center'] { text-align: center; }
+.quiz-bank-stem :is(td, th)[align='right'] { text-align: right; }
+.quiz-bank-correct { color: var(--el-color-success); }
+.quiz-bank-pager { margin-top: 20px; justify-content: flex-end; }
+@media (max-width: 650px) {
+  .quiz-bank-page { padding: 20px 14px; }
+  .quiz-bank-header { align-items: flex-start; flex-direction: column; }
+  .quiz-bank-toolbar .el-input, .quiz-bank-toolbar .el-select { width: 100%; }
+  .quiz-bank-detail { padding: 16px; }
+  .quiz-bank-pager { justify-content: flex-start; max-width: 100%; overflow-x: auto; }
+}
