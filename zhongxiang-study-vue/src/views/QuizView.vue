@@ -690,7 +690,13 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
               <header class="daily-head">
                 <div class="daily-head-copy">
                   <p class="daily-eyebrow">{{ stageLabel }} {{ session.items.length }} 题 · {{ session.practiceDate }}</p>
-                  <h2>第 {{ stageIndex + 1 }} 题<span> / {{ session.items.length }}</span></h2>
+                  <h2 v-if="!quickView">第 {{ stageIndex + 1 }} 题<span> / {{ session.items.length }}</span></h2>
+                  <div v-else class="daily-progress">
+                    <div class="daily-progress-track" role="progressbar" :aria-valuenow="stageIndex + 1" aria-valuemin="1" :aria-valuemax="session.items.length" aria-label="练习进度">
+                      <span class="daily-progress-fill" :style="{ width: (stageIndex + 1) / session.items.length * 100 + '%' }" />
+                    </div>
+                    <span class="daily-progress-num">{{ stageIndex + 1 }} / {{ session.items.length }}</span>
+                  </div>
                 </div>
                 <div class="daily-stats">
                   <div class="daily-stat"><strong>{{ answered }}</strong><small>已答</small></div>

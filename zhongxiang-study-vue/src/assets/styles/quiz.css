@@ -336,6 +336,11 @@ html[data-theme='sepia'] .quiz-page{
 .quiz-page .daily-eyebrow{margin:0 0 4px;color:var(--muted);font-size:12px;font-weight:650;letter-spacing:.06em}
 .quiz-page .daily-head h2{margin:0;color:var(--text);font-size:26px;font-weight:750;letter-spacing:-0.02em;line-height:1.2}
 .quiz-page .daily-head h2 span{color:var(--muted);font-size:16px;font-weight:600}
+/* 随手刷题头：用连续进度条替掉「第 N 题 / 20」大字，数字缩成右侧小字 */
+.quiz-page .daily-progress{display:flex;align-items:center;gap:12px;margin-top:14px;max-width:520px}
+.quiz-page .daily-progress-track{flex:1;height:10px;border-radius:999px;background:var(--track);overflow:hidden}
+.quiz-page .daily-progress-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3b63d9,#2342a4);transition:width .22s ease}
+.quiz-page .daily-progress-num{flex:none;color:var(--muted);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 .quiz-page .daily-stats{display:flex;gap:8px;flex:none}
 .quiz-page .daily-stat{min-width:72px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:center}
 .quiz-page .daily-stat strong{display:block;color:var(--text);font-size:18px;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums}
