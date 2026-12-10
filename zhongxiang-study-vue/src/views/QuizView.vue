@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Clock, Collection, DataLine, EditPen, Grid, List, Menu, Notebook, Reading, Search, Setting, Tickets, Warning } from '@element-plus/icons-vue'
+import { ArrowLeft, Clock, Collection, DataLine, EditPen, Expand, Fold, Grid, List, Menu, Notebook, Reading, Search, Setting, Tickets, Warning } from '@element-plus/icons-vue'
 import TaskHistory from '@/modules/quiz/components/TaskHistory.vue'
 import StudyHome from '@/modules/quiz/components/StudyHome.vue'
 import ExplanationEditor from '@/modules/quiz/components/ExplanationEditor.vue'
@@ -51,6 +51,27 @@ const view = ref<StudyView>(viewFromRoute())
 const focusChapter = ref(chapterFromRoute())
 const studyPage = ref<HTMLElement>()
 const showStudyTools = ref(false)
+/**
+ * 桌面端侧栏折叠：手机端用 showStudyTools 做抽屉，桌面端需要的是「收起后把宽度让给正文」，
+ * 两者互不干扰。状态记在本机，下次打开沿用上次的选择。
+ */
+const NAV_COLLAPSED_KEY = 'zhongxiang.nav.collapsed'
+const navCollapsed = ref(readNavCollapsed())
+function readNavCollapsed(): boolean {
+  try {
+    return localStorage.getItem(NAV_COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+function toggleNav() {
+  navCollapsed.value = !navCollapsed.value
+  try {
+    localStorage.setItem(NAV_COLLAPSED_KEY, navCollapsed.value ? '1' : '0')
+  } catch {
+    // 隐私模式或配额不足时只影响记忆，不影响本次折叠。
+  }
+}
 const subjectIcons = { quick: List, case: Tickets, essay: EditPen }
 const navIcons = {
   vocabulary: Notebook,
@@ -495,7 +516,7 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
 </script>
 
 <template>
-  <div ref="studyPage" class="quiz-page study-page" :class="{ 'is-daily': stageLayout, 'is-review': reviewing }">
+  <div ref="studyPage" class="quiz-page study-page" :class="{ 'is-daily': stageLayout, 'is-review': reviewing, 'is-nav-collapsed': navCollapsed }">
     <header class="hub-topbar">
       <div class="hub-topbar-inner">
         <div class="hub-brand">
@@ -511,6 +532,18 @@ onBeforeUnmount(() => { document.title = previousTitle; document.removeEventList
             <em v-if="todayStat?.todayAnswered">正确率 {{ todayRate }}%</em>
           </p>
           <ThemeSwitch />
+          <button
+            type="button"
+            class="hub-nav-collapse"
+            :aria-label="navCollapsed ? '显示学习导航' : '隐藏学习导航'"
+            :aria-expanded="!navCollapsed"
+            aria-controls="study-tools"
+            :title="navCollapsed ? '显示学习导航' : '隐藏学习导航'"
+            @click="toggleNav"
+          >
+            <Expand v-if="navCollapsed" aria-hidden="true" /><Fold v-else aria-hidden="true" />
+            <span>{{ navCollapsed ? '显示导航' : '隐藏导航' }}</span>
+          </button>
           <button type="button" class="hub-menu-toggle" aria-label="学习导航" :aria-expanded="showStudyTools" aria-controls="study-tools" @click="showStudyTools = !showStudyTools">
             <Menu aria-hidden="true" /><span>学习导航</span>
           </button>

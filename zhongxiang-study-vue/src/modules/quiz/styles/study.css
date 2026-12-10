@@ -793,8 +793,8 @@ html[data-theme='sepia'] .study-page .study-score {
 .study-page .hub-today strong { color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; }
 .study-page .hub-today em { color: var(--muted); font-style: normal; }
 .study-page .hub-today em::before { content: "·"; margin-right: 5px; }
-.study-page .hub-menu-toggle {
-  display: none;
+/* 顶栏工具按钮：手机端是抽屉开关，桌面端是侧栏折叠开关，共用一套外观 */
+.study-page :is(.hub-menu-toggle, .hub-nav-collapse) {
   align-items: center;
   gap: 6px;
   min-height: 38px;
@@ -808,8 +808,12 @@ html[data-theme='sepia'] .study-page .study-score {
   cursor: pointer;
   transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
-.study-page .hub-menu-toggle:hover { background: var(--nav-hover); border-color: var(--blue); color: var(--blue); }
-.study-page .hub-menu-toggle svg { width: 15px; height: 15px; }
+.study-page :is(.hub-menu-toggle, .hub-nav-collapse):hover { background: var(--nav-hover); border-color: var(--blue); color: var(--blue); }
+.study-page :is(.hub-menu-toggle, .hub-nav-collapse) svg { width: 15px; height: 15px; }
+.study-page .hub-menu-toggle { display: none; }
+.study-page .hub-nav-collapse { display: inline-flex; }
+/* 折叠后把 236px 让给正文；记忆状态见 QuizView 的 NAV_COLLAPSED_KEY */
+.study-page.is-nav-collapsed .hub-sidebar { display: none; }
 
 /* 侧栏 */
 .study-page .hub-sidebar {
@@ -1321,6 +1325,8 @@ html[data-theme='sepia'] .study-page .hub-btn--primary { border-color: var(--blu
   .study-page { --hub-topbar-height: 56px; }
   .study-page .hub-topbar-inner { padding-inline: 14px; }
   .study-page .hub-menu-toggle { display: inline-flex; }
+  /* 手机端侧栏本就是抽屉，折叠按钮无意义，避免两个开关打架 */
+  .study-page .hub-nav-collapse { display: none; }
   .study-page .hub-today { display: none; }
   .study-page .hub-sidebar {
     display: none;
